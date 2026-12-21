@@ -36,3 +36,24 @@ export function formatShortName(fullName: string): string {
 
   return `${firstGrapheme(first)} ${last}`;
 }
+
+/**
+ * Formats short player name, expanding the first name prefix slightly if
+ * another player on the pitch shares the exact same short name (e.g. Kusal Mendis
+ * vs Kamindu Mendis -> "Ku Mendis" vs "Ka Mendis").
+ */
+export function formatUniqueShortName(fullName: string, allFullNames: string[]): string {
+  const base = formatShortName(fullName);
+  const duplicates = allFullNames.filter((n) => formatShortName(n) === base);
+  if (duplicates.length <= 1) return base;
+
+  const clean = (fullName || '').replace(/\s*\([^)]*\)\s*/g, '').replace(/\./g, '').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return base;
+
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  const chars = Array.from(first);
+  const prefix = chars.slice(0, Math.min(2, chars.length)).join('');
+  return `${prefix} ${last}`;
+}

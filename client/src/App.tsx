@@ -682,6 +682,13 @@ export default function App() {
                         </span>
                       )}
 
+                      {analysis.seriesSquadVerified && analysis.seriesSquadLabel && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-black text-white">
+                          <CheckCircle2 className="h-3 w-3" />
+                          {pickText(analysis.seriesSquadLabel, lang)}
+                        </span>
+                      )}
+
                       {analysis.excludedNonPlayingCount ? (
                         <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-[11px] font-bold">
                           {lang === 'bn'

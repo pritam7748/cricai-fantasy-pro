@@ -391,6 +391,8 @@ export async function runMatchAnalysis({
   let excludedNonPlayingCount = 0;
   let excludedNonPlayingPlayers = [];
   let lastMatchMeta = null;
+  let seriesSquadVerified = false;
+  let seriesSquadLabel = null;
 
   const realResult = await resolveRealSquads({
     externalId,
@@ -416,6 +418,8 @@ export async function runMatchAnalysis({
     excludedNonPlayingCount = realResult.excludedNonPlayingCount || 0;
     excludedNonPlayingPlayers = realResult.excludedNonPlayingPlayers || [];
     lastMatchMeta = realResult.lastMatchMeta || null;
+    seriesSquadVerified = Boolean(realResult.seriesSquadVerified);
+    seriesSquadLabel = realResult.seriesSquadLabel || null;
   } else {
     // 2. Fallback to built-in curated squad database when API match lacks squad IDs
     const teamA = TEAM_CATALOG[teamACode];
@@ -499,6 +503,8 @@ export async function runMatchAnalysis({
     dataSource,
     realStatsPlayers,
     lineupStatus,
+    seriesSquadVerified,
+    seriesSquadLabel,
     tossInfo,
     startTime: resolvedStartTime,
     lastMatchMeta,

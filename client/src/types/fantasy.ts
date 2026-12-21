@@ -33,6 +33,8 @@ export interface UpcomingMatch {
   parScore: string;
   startTime?: string;
   lineupStatus?: 'confirmed' | 'probable';
+  seriesSquadVerified?: boolean;
+  seriesSquadLabel?: LocalizedText | null;
   tossInfo?: LocalizedText | null;
   sourceType: 'api-sportmonks' | 'api-cricketdata' | 'api-rapidapi' | 'live-web' | 'curated' | string;
   sourceName: string;
@@ -148,6 +150,8 @@ export interface AnalysisResponse {
   dataSource?: 'sportmonks-live' | 'curated-db' | string;
   realStatsPlayers?: number;
   lineupStatus?: 'confirmed' | 'probable';
+  seriesSquadVerified?: boolean;
+  seriesSquadLabel?: LocalizedText | null;
   tossInfo?: LocalizedText | null;
   startTime?: string | null;
   excludedNonPlayingCount?: number;

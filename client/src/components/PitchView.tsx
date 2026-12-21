@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { pickText, ui } from '../i18n/translations';
 import { AnalyzedPlayer, FantasyTeam, Lang, PlayerRole } from '../types/fantasy';
-import { formatShortName } from '../utils/playerName';
+import { formatUniqueShortName } from '../utils/playerName';
 import { CricketAvatar } from './CricketAvatar';
 
 interface PitchViewProps {
@@ -12,6 +12,7 @@ interface PitchViewProps {
   teamBCode: string;
   title?: string;
   lineupStatus?: 'confirmed' | 'probable';
+  onClose?: () => void;
 }
 
 const ROLE_ORDER: Array<{ key: PlayerRole; label: { en: string; bn: string } }> = [
@@ -23,6 +24,7 @@ const ROLE_ORDER: Array<{ key: PlayerRole; label: { en: string; bn: string } }> 
 
 function PlayerChip({
   player,
+  allNames,
   isC,
   isVC,
   isTeamA,
@@ -30,6 +32,7 @@ function PlayerChip({
   onInspect,
 }: {
   player: AnalyzedPlayer;
+  allNames: string[];
   isC: boolean;
   isVC: boolean;
   isTeamA: boolean;
@@ -37,7 +40,7 @@ function PlayerChip({
   onInspect: (p: AnalyzedPlayer) => void;
 }) {
   const fullName = pickText(player.name, lang);
-  const shortName = formatShortName(fullName);
+  const shortName = formatUniqueShortName(fullName, allNames);
 
   return (
     <button
@@ -91,9 +94,11 @@ export function PitchView({
   teamBCode,
   title,
   lineupStatus = 'probable',
+  onClose,
 }: PitchViewProps) {
   const t = ui[lang];
   const [selectedPlayer, setSelectedPlayer] = useState<AnalyzedPlayer | null>(null);
+  const allNames = team.players.map((p) => pickText(p.name, lang));
 
   return (
     <div className="overflow-hidden rounded-2xl border border-emerald-900/20 bg-white shadow-md">
@@ -118,13 +123,23 @@ export function PitchView({
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-bold tabular-nums">
+        <div className="flex items-center gap-2.5 text-xs font-bold tabular-nums">
           <span className="text-slate-300">
             {t.creditsUsed}: <span className="text-white">{team.credits}/100</span>
           </span>
           <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-amber-300">
             {t.expectedPts}: {team.expectedPts}
           </span>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+              aria-label={t.closePreview}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -153,6 +168,7 @@ export function PitchView({
                     <PlayerChip
                       key={p.id}
                       player={p}
+                      allNames={allNames}
                       isC={team.captain?.id === p.id}
                       isVC={team.viceCaptain?.id === p.id}
                       isTeamA={p.teamCode === teamACode}

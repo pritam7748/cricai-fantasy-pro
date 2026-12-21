@@ -1,4 +1,5 @@
 import { recordProviderCall, getCache, setCache } from './cache.js';
+import { SERIES_SQUAD_OVERRIDES, matchesSquadName } from '../../data/seriesSquadOverrides.js';
 
 const BASE = 'https://cricket.sportmonks.com/api/v2.0';
 
@@ -525,40 +526,75 @@ export async function fetchSportmonksMatchSquads({
     };
   }
 
-  // ================= CASE B: PRE-TOSS (USE TEAM'S OWN LAST MATCH XI!) =================
+  // ================= CASE B: PRE-TOSS (VERIFIED SERIES SQUAD OR LAST MATCH XI!) =================
   const fullA = buildFullPool(sqA, lastA, [], teamACode, teamAName);
-  const fullB = buildFullPool(sqB, lastB, [], teamBCode, teamBName);
+  const fullB = buildFullPool(sqB, lastB, [], teamACode === teamBCode ? teamBCode : teamBCode, teamBName);
   const fullSquad = [...fullA, ...fullB];
 
-  // Prefer each team's ACTUAL last match XI (11 + 11 = 22); pad safely from season squad only if <11
-  const activeA = fullA.filter((p) => p.inLastMatchXI);
-  const activeB = fullB.filter((p) => p.inLastMatchXI);
+  // Check if we have a verified official 15-man series squad for this fixture
+  const override = externalId ? SERIES_SQUAD_OVERRIDES[String(externalId)] : null;
+  let activeA;
+  let activeB;
+  let seriesSquadVerified = false;
+  let seriesSquadLabel = null;
+  let excludedNonPlayingPlayers = [];
 
-  const padIfShort = (active, full) => {
-    if (active.length >= 11) return active;
-    const used = new Set(active.map((x) => x.id));
-    const extras = full
-      .filter((x) => !used.has(x.id))
-      .sort((a, b) => (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) || b.ownership - a.ownership);
-    for (const p of extras) {
-      if (active.length >= 11) break;
-      active.push({ ...p, inPlayingXI: true });
-      used.add(p.id);
-    }
-    return active;
-  };
+  if (override) {
+    seriesSquadVerified = true;
+    seriesSquadLabel = override.sourceLabel;
+    // STRICTLY filter to ONLY players in the announced 15-man series squad (drops Nitish Kumar Reddy, Bumrah, etc.!)
+    const inSquadA = fullA
+      .filter((p) => matchesSquadName(p.name.en, override.teamA))
+      .map((p) => ({ ...p, inSeriesSquad: true, inPlayingXI: true }));
+    const inSquadB = fullB
+      .filter((p) => matchesSquadName(p.name.en, override.teamB))
+      .map((p) => ({ ...p, inSeriesSquad: true, inPlayingXI: true }));
 
-  const players = [...padIfShort(activeA, fullA), ...padIfShort(activeB, fullB)];
+    // Prioritize Last-Match XI players who ARE in the announced series squad, then fill up to 11-15
+    activeA = inSquadA.sort((a, b) => (b.inLastMatchXI ? 1 : 0) - (a.inLastMatchXI ? 1 : 0) || (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0));
+    activeB = inSquadB.sort((a, b) => (b.inLastMatchXI ? 1 : 0) - (a.inLastMatchXI ? 1 : 0) || (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0));
+
+    const keptIds = new Set([...activeA, ...activeB].map((p) => p.id));
+    excludedNonPlayingPlayers = fullSquad
+      .filter((p) => !keptIds.has(p.id))
+      .map((p) => ({ id: p.id, name: p.name.en, teamCode: p._team.code, role: p.role }))
+      .slice(0, 40);
+  } else {
+    // Prefer each team's ACTUAL last match XI (11 + 11 = 22); pad safely from season squad only if <11
+    activeA = fullA.filter((p) => p.inLastMatchXI);
+    activeB = fullB.filter((p) => p.inLastMatchXI);
+
+    const padIfShort = (active, full) => {
+      if (active.length >= 11) return active;
+      const used = new Set(active.map((x) => x.id));
+      const extras = full
+        .filter((x) => !used.has(x.id))
+        .sort((a, b) => (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) || b.ownership - a.ownership);
+      for (const p of extras) {
+        if (active.length >= 11) break;
+        active.push({ ...p, inPlayingXI: true });
+        used.add(p.id);
+      }
+      return active;
+    };
+
+    activeA = padIfShort(activeA, fullA);
+    activeB = padIfShort(activeB, fullB);
+  }
+
+  const players = [...activeA, ...activeB];
   if (players.length < 16) return null;
 
   return {
     source: 'sportmonks-live',
     lineupStatus: 'probable',
+    seriesSquadVerified,
+    seriesSquadLabel,
     tossInfo: lineupRes?.tossInfo || null,
     startingAt: lineupRes?.startingAt || null,
     matchStatus: lineupRes?.status || 'NS',
-    excludedNonPlayingCount: 0,
-    excludedNonPlayingPlayers: [],
+    excludedNonPlayingCount: excludedNonPlayingPlayers.length,
+    excludedNonPlayingPlayers,
     lastMatchMeta: { teamA: lastA.meta, teamB: lastB.meta },
     realStatsPlayers: players.filter((p) => p.hasRealStats).length,
     totalPlayers: players.length,

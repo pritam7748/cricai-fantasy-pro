@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, CheckCircle2, Copy, Crown, Download, Eye, Sparkles, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Crown, Download, Eye, Sparkles } from 'lucide-react';
 import { pickText, ui } from '../i18n/translations';
 import { FantasyTeam, Lang } from '../types/fantasy';
 import { formatShortName } from '../utils/playerName';
@@ -366,7 +366,7 @@ export function GLTeamsView({
         })}
       </div>
 
-      {/* Pitch Preview Modal */}
+      {/* Pitch Preview Modal (Close X lives cleanly inside PitchView header — never overlaps Exp. Pts!) */}
       {previewTeam && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs"
@@ -376,19 +376,13 @@ export function GLTeamsView({
             className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              onClick={() => setPreviewTeam(null)}
-              className="absolute top-2 right-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md hover:bg-white"
-              aria-label={t.closePreview}
-            >
-              <X className="h-4 w-4" />
-            </button>
             <PitchView
               team={previewTeam}
               lang={lang}
               teamACode={teamACode}
               teamBCode={teamBCode}
               lineupStatus={lineupStatus}
+              onClose={() => setPreviewTeam(null)}
               title={`${previewTeam.contest || 'GL'} #${previewTeam.contestNo || previewTeam.teamNo}${previewTeam.isBest ? ' ★ BEST' : ''}`}
             />
           </div>
