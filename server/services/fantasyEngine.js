@@ -460,6 +460,7 @@ export async function runMatchAnalysis({
           playerName: p.name,
           type: p.signal.type,
           headline: p.signal.headline,
+          headlineBn: p.signal.headlineBn || p.signal.headline,
           source: p.signal.source,
         })),
     },

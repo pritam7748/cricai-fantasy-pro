@@ -108,6 +108,9 @@ export interface AnalyzedPlayer {
 
 export interface FantasyTeam {
   teamNo?: number;
+  contest?: 'H2H' | 'SL' | 'GL';
+  contestNo?: number;
+  isBest?: boolean;
   signature?: string;
   strategyId?: string;
   strategyLabel?: LocalizedText;
@@ -144,13 +147,14 @@ export interface AnalysisResponse {
     };
   };
   webIntel: {
-    headlines: Array<{ title: string; url: string; source: string; pubDate?: string }>;
+    headlines: Array<{ title: string; titleBn?: string; url: string; source: string; pubDate?: string }>;
     alertsCount: number;
     playerAlerts: Array<{
       playerId: string;
       playerName: LocalizedText;
       type: 'hot' | 'injury';
       headline: string;
+      headlineBn?: string;
       source: string;
     }>;
   };

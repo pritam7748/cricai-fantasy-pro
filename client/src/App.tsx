@@ -571,7 +571,11 @@ export default function App() {
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-md transition hover:opacity-95 disabled:opacity-60 sm:text-sm"
               >
                 <Sparkles className={`h-4 w-4 ${isGeneratingGl ? 'animate-spin' : ''}`} />
-                {isGeneratingGl ? t.generatingGl : t.generateGlBtn}
+                {isGeneratingGl
+                  ? t.generatingGl
+                  : lang === 'bn'
+                    ? '২৪টি টিম বানান (H2H/SL/GL)'
+                    : 'Generate 24 Teams (H2H/SL/GL)'}
               </button>
             </div>
 
@@ -753,7 +757,14 @@ export default function App() {
                       { id: 'players', label: t.tabPlayers },
                       {
                         id: 'gl',
-                        label: glTeams.length ? `${t.tabGl} (${glTeams.length})` : t.tabGl,
+                        label:
+                          lang === 'bn'
+                            ? glTeams.length
+                              ? `H2H / SL / GL (${glTeams.length})`
+                              : 'H2H / SL / GL টিম'
+                            : glTeams.length
+                              ? `H2H / SL / GL (${glTeams.length})`
+                              : 'H2H / SL / GL Teams',
                       },
                       { id: 'news', label: t.tabNews },
                     ] as const
@@ -781,6 +792,7 @@ export default function App() {
                         lang={lang}
                         teamACode={selectedMatch.teamACode}
                         teamBCode={selectedMatch.teamBCode}
+                        lineupStatus={analysis.lineupStatus}
                       />
                     </div>
 
@@ -855,7 +867,9 @@ export default function App() {
                                   <span className="font-bold">
                                     {pickText(al.playerName, lang)}:{' '}
                                   </span>
-                                  <span>{al.headline}</span>
+                                  <span>
+                                    {lang === 'bn' && al.headlineBn ? al.headlineBn : al.headline}
+                                  </span>
                                 </div>
                               </div>
                             ))}
@@ -888,26 +902,33 @@ export default function App() {
                   />
                 )}
 
-                {/* Tab 3: 20 Unique GL Teams */}
+                {/* Tab 3: 2 H2H + 2 SL + 20 GL Teams */}
                 {activeTab === 'gl' && (
                   <GLTeamsView
                     teams={glTeams}
                     lang={lang}
                     teamACode={selectedMatch.teamACode}
                     teamBCode={selectedMatch.teamBCode}
+                    lineupStatus={analysis.lineupStatus}
+                    excludedNonPlayingCount={analysis.excludedNonPlayingCount || 0}
                     onGenerate={handleGenerateGL}
                     isGenerating={isGeneratingGl}
                   />
                 )}
 
-                {/* Tab 4: Live Web Headlines */}
+                {/* Tab 4: Live Web Headlines (Auto-translated EN ↔ বাংলা!) */}
                 {activeTab === 'news' && (
                   <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-                    <div className="mb-3 flex items-center gap-2">
-                      <Newspaper className="h-4 w-4 text-[#00875a]" />
-                      <h3 className="text-sm font-extrabold text-slate-900">
-                        {t.webHeadlines}
-                      </h3>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Newspaper className="h-4 w-4 text-[#00875a]" />
+                        <h3 className="text-sm font-extrabold text-slate-900">
+                          {t.webHeadlines}
+                        </h3>
+                      </div>
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#006644]">
+                        {lang === 'bn' ? 'বাংলায় অনূদিত' : 'English'}
+                      </span>
                     </div>
                     {analysis.webIntel.headlines.length === 0 ? (
                       <p className="text-sm text-slate-500">{t.noSignals}</p>
@@ -916,7 +937,9 @@ export default function App() {
                         {analysis.webIntel.headlines.map((h, i) => (
                           <div key={i} className="flex items-start justify-between gap-3 py-3">
                             <div>
-                              <p className="text-sm font-semibold text-slate-900">{h.title}</p>
+                              <p className="text-sm font-semibold text-slate-900">
+                                {lang === 'bn' && h.titleBn ? h.titleBn : h.title}
+                              </p>
                               <span className="mt-0.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                 {h.source}
                               </span>

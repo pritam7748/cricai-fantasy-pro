@@ -1,4 +1,5 @@
 import { TEAM_CATALOG, TEAM_CODES } from '../data/teamSquads.js';
+import { translateBatchEnToBn } from './translator.js';
 
 const decodeEntities = (str = '') =>
   str
@@ -379,8 +380,21 @@ export async function fetchMatchWebIntel(teamACode, teamBCode, allPlayers) {
   else if (/pace|seam|bounce|green|swing/.test(combinedText)) pitchHint = 'pace';
   else if (/flat|batting paradise|high[- ]scoring|run[- ]fest/.test(combinedText)) pitchHint = 'batting';
 
+  const topHeadlines = uniqueHeadlines.slice(0, 8);
+  const bnTitles = await translateBatchEnToBn(topHeadlines.map((h) => h.title));
+  const localizedHeadlines = topHeadlines.map((h, i) => ({
+    ...h,
+    titleBn: bnTitles[i] || h.title,
+  }));
+
+  // Map translated headlines into playerSignals too
+  const titleBnMap = new Map(localizedHeadlines.map((h) => [h.title, h.titleBn]));
+  for (const sig of Object.values(playerSignals)) {
+    sig.headlineBn = titleBnMap.get(sig.headline) || sig.headline;
+  }
+
   return {
-    headlines: uniqueHeadlines.slice(0, 8),
+    headlines: localizedHeadlines,
     playerSignals,
     pitchHint,
   };

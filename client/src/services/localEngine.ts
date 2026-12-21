@@ -29,10 +29,6 @@ export function isValidTeam(players: AnalyzedPlayer[]) {
   return vals.length === 2 && vals.every((v) => v >= 4 && v <= 7);
 }
 
-/**
- * Rebuilds the optimal Dream11 Best 11 strictly from REAL API-fetched players
- * while honoring user Lock / Exclude selections.
- */
 export function rebuildBestFromRealPlayers(
   players: AnalyzedPlayer[],
   teamACode: string,
@@ -124,7 +120,10 @@ export function rebuildBestFromRealPlayers(
 }
 
 /**
- * Generates 20 guaranteed-unique Dream11-valid GL teams strictly from REAL API-fetched players.
+ * Generates 24 unique Dream11-valid contest teams strictly from REAL API-fetched players:
+ *   - 2 H2H teams (best marked `isBest: true`)
+ *   - 2 SL teams  (best marked `isBest: true`)
+ *   - 20 GL teams (best marked `isBest: true`)
  */
 export function generate20GLFromRealPlayers(
   players: AnalyzedPlayer[],
@@ -133,12 +132,20 @@ export function generate20GLFromRealPlayers(
   lockedIds: string[] = [],
   excludedIds: string[] = []
 ): FantasyTeam[] {
-  const strategies = [
-    { id: 'balanced', label: { en: 'Balanced Core', bn: 'ব্যালেন্সড কোর' }, risk: 'Low', count: 5 },
-    { id: 'teamA', label: { en: `${teamACode} Win`, bn: `${teamACode} জয়` }, risk: 'Medium', count: 4 },
-    { id: 'teamB', label: { en: `${teamBCode} Win`, bn: `${teamBCode} জয়` }, risk: 'Medium', count: 4 },
-    { id: 'bowlerHeavy', label: { en: 'Bowler Heavy', bn: 'বোলার হেভি' }, risk: 'Medium', count: 4 },
-    { id: 'differential', label: { en: 'GL Differential', bn: 'জিএল ডিফারেনশিয়াল' }, risk: 'High', count: 3 },
+  const plan: Array<{
+    contest: 'H2H' | 'SL' | 'GL';
+    id: string;
+    label: { en: string; bn: string };
+    risk: string;
+    count: number;
+  }> = [
+    { contest: 'H2H', id: 'h2h', label: { en: 'H2H Safe Lock', bn: 'H2H সেফ লক' }, risk: 'Low', count: 2 },
+    { contest: 'SL', id: 'sl', label: { en: 'Small League Core', bn: 'স্মল লিগ কোর' }, risk: 'Low', count: 2 },
+    { contest: 'GL', id: 'balanced', label: { en: 'Balanced Core', bn: 'ব্যালেন্সড কোর' }, risk: 'Low', count: 5 },
+    { contest: 'GL', id: 'teamA', label: { en: `${teamACode} Win`, bn: `${teamACode} জয়` }, risk: 'Medium', count: 4 },
+    { contest: 'GL', id: 'teamB', label: { en: `${teamBCode} Win`, bn: `${teamBCode} জয়` }, risk: 'Medium', count: 4 },
+    { contest: 'GL', id: 'bowlerHeavy', label: { en: 'Bowler Heavy', bn: 'বোলার হেভি' }, risk: 'Medium', count: 4 },
+    { contest: 'GL', id: 'differential', label: { en: 'GL Differential', bn: 'জিএল ডিফারেনশিয়াল' }, risk: 'High', count: 3 },
   ];
 
   const lockedSet = new Set(lockedIds);
@@ -146,15 +153,22 @@ export function generate20GLFromRealPlayers(
   const seen = new Set<string>();
   const results: FantasyTeam[] = [];
 
-  const build = (strat: (typeof strategies)[number]): FantasyTeam | null => {
+  const build = (strat: (typeof plan)[number], attemptIdx: number): FantasyTeam | null => {
     const ranked = players
       .filter((p) => !excludedSet.has(p.id) || lockedSet.has(p.id))
       .map((p) => {
-        let w = (lockedSet.has(p.id) ? 1000 : 0) + p.aiScore + (Math.random() - 0.35) * 14;
-        if (strat.id === 'teamA') w += p.teamCode === teamACode ? 16 : -4;
-        if (strat.id === 'teamB') w += p.teamCode === teamBCode ? 16 : -4;
-        if (strat.id === 'bowlerHeavy') w += p.role === 'BOWL' ? 20 : p.role === 'AR' ? 14 : -4;
-        if (strat.id === 'differential') w += (100 - p.ownership) * 0.36;
+        let w = (lockedSet.has(p.id) ? 1000 : 0) + p.aiScore;
+        if (strat.id === 'h2h') {
+          w += p.consistencyScore * 0.28 + p.ownership * 0.16 + (attemptIdx === 0 ? 0 : (Math.random() - 0.5) * 6);
+        } else if (strat.id === 'sl') {
+          w += p.consistencyScore * 0.2 + p.ownership * 0.1 + (Math.random() - 0.4) * (attemptIdx === 0 ? 5 : 10);
+        } else {
+          w += (Math.random() - 0.35) * 14;
+          if (strat.id === 'teamA') w += p.teamCode === teamACode ? 16 : -4;
+          if (strat.id === 'teamB') w += p.teamCode === teamBCode ? 16 : -4;
+          if (strat.id === 'bowlerHeavy') w += p.role === 'BOWL' ? 20 : p.role === 'AR' ? 14 : -4;
+          if (strat.id === 'differential') w += (100 - p.ownership) * 0.36;
+        }
         return { p, w };
       })
       .sort((a, b) => b.w - a.w)
@@ -179,7 +193,7 @@ export function generate20GLFromRealPlayers(
       (tc[p.teamCode] || 0) < maxCap &&
       cr + p.credits <= 100;
 
-    for (const r of ['WK', 'BAT', 'AR', 'BOWL'] as PlayerRole[]) {
+    for (const r of ['WK', 'AR', 'BAT', 'BOWL'] as PlayerRole[]) {
       for (const p of ranked.filter((x) => x.role === r)) {
         if (rc[r] >= RULES.roles[r].min) break;
         if (can(p, 7)) {
@@ -220,15 +234,18 @@ export function generate20GLFromRealPlayers(
 
     if (!isValidTeam(sel)) return null;
     const capPool = [...sel].sort((a, b) => b.captainScore - a.captainScore);
-    const cList = capPool.slice(0, 4);
-    const captain = cList[Math.floor(Math.random() * cList.length)];
-    const vcList = capPool.filter((x) => x.id !== captain.id).slice(0, 4);
-    const viceCaptain = vcList[Math.floor(Math.random() * vcList.length)];
+    const cIdx = strat.id === 'h2h' && attemptIdx === 0 ? 0 : Math.floor(Math.random() * Math.min(capPool.length, strat.id === 'h2h' ? 2 : 3));
+    const captain = capPool[cIdx];
+    const vcPool = capPool.filter((x) => x.id !== captain.id);
+    const vIdx = strat.id === 'h2h' && attemptIdx === 0 ? 0 : Math.floor(Math.random() * Math.min(vcPool.length, strat.id === 'h2h' ? 2 : 4));
+    const viceCaptain = vcPool[vIdx];
     const signature = `${sel.map((p) => p.id).sort().join(',')}|C:${captain.id}|VC:${viceCaptain.id}`;
     const teamSplit = `${tc[teamACode] || 0} - ${tc[teamBCode] || 0}`;
 
     return {
       teamNo: results.length + 1,
+      contest: strat.contest,
+      isBest: false,
       signature,
       strategyId: strat.id,
       strategyLabel:
@@ -251,25 +268,28 @@ export function generate20GLFromRealPlayers(
     };
   };
 
-  for (const s of strategies) {
+  for (const s of plan) {
     let added = 0;
     let tries = 0;
-    while (added < s.count && tries < 200 && results.length < 20) {
+    while (added < s.count && tries < 220) {
       tries += 1;
-      const cand = build(s);
+      const cand = build(s, added);
       if (!cand || seen.has(cand.signature!)) continue;
       seen.add(cand.signature!);
       results.push({ ...cand, teamNo: results.length + 1 });
       added += 1;
     }
   }
-  let extra = 0;
-  while (results.length < 20 && extra < 400) {
-    extra += 1;
-    const cand = build(strategies[extra % strategies.length]);
-    if (!cand || seen.has(cand.signature!)) continue;
-    seen.add(cand.signature!);
-    results.push({ ...cand, teamNo: results.length + 1 });
+
+  for (const contest of ['H2H', 'SL', 'GL'] as const) {
+    const group = results.filter((t) => t.contest === contest);
+    if (!group.length) continue;
+    group.sort((a, b) => b.expectedPts - a.expectedPts);
+    group[0].isBest = true;
+    group.forEach((t, idx) => {
+      t.contestNo = idx + 1;
+    });
   }
+
   return results;
 }

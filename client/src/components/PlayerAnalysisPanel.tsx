@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, Ban, Flame, Lock, RefreshCw, Unlock } from 'lucide-react';
 import { pickText, ui } from '../i18n/translations';
 import { AnalyzedPlayer, Lang, PlayerRole } from '../types/fantasy';
+import { CricketAvatar } from './CricketAvatar';
 
 interface PlayerAnalysisPanelProps {
   players: AnalyzedPlayer[];
@@ -134,12 +135,13 @@ export function PlayerAnalysisPanel({
               {/* Top Row */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white shadow-xs"
-                    style={{ backgroundColor: p.teamColor }}
-                  >
-                    {p.teamCode}
-                  </div>
+                  <CricketAvatar
+                    playerId={p.id}
+                    teamColor={p.teamColor}
+                    teamAccent={p.teamAccent}
+                    role={p.role}
+                    size="md"
+                  />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <h4 className="truncate text-sm font-extrabold text-slate-900">
@@ -196,7 +198,7 @@ export function PlayerAnalysisPanel({
                 </div>
                 <div>
                   <span className="block text-[9px] font-bold uppercase text-slate-400">
-                    Avg Pts
+                    {lang === 'bn' ? 'গড় পয়েন্ট' : 'Avg Pts'}
                   </span>
                   <span className="font-extrabold text-slate-800">{p.avgPts}</span>
                 </div>

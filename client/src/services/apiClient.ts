@@ -103,7 +103,7 @@ export async function apiGenerateGL(
   const res = await fetch('/api/generate-gl', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ players, teamACode, teamBCode, lockedIds, excludedIds, count: 20 }),
+    body: JSON.stringify({ players, teamACode, teamBCode, lockedIds, excludedIds, count: 24 }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();

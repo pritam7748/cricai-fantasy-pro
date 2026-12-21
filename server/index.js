@@ -111,7 +111,7 @@ app.post('/api/generate-gl', (req, res) => {
       teamBCode,
       lockedIds = [],
       excludedIds = [],
-      count = 20,
+      count = 24,
     } = req.body || {};
 
     if (!Array.isArray(players) || players.length < 11) {
@@ -124,7 +124,7 @@ app.post('/api/generate-gl', (req, res) => {
       teamBCode,
       lockedIds,
       excludedIds,
-      targetCount: Math.min(20, Math.max(1, Number(count) || 20)),
+      targetCount: Math.min(24, Math.max(1, Number(count) || 24)),
     });
 
     res.json({
