@@ -27,18 +27,53 @@ const stdDev = (arr) => {
 
 export const analyzePlayer = (player, teamMeta, { pitchType, format, signal }) => {
   const ptsArr = player.last5.map((m) => m.pts);
+  const sampleSize = ptsArr.filter((_, i) => player.last5[i]?.desc !== 'No recent').length;
+  const n = Math.max(1, sampleSize);
   const avgPts = mean(ptsArr);
-  const sd = stdDev(ptsArr);
+  const ceiling = Math.max(...ptsArr);
 
-  // Recency-weighted last 5 form (most recent match has highest weight)
-  const weights = [0.3, 0.24, 0.2, 0.14, 0.12];
-  const weightedPts = ptsArr.reduce((sum, p, i) => sum + p * (weights[i] || 0.1), 0);
+  // 1. Fair recency-weighted form (NORMALIZED weights so 1-match players aren't skewed by raw weight sum!)
+  const baseWeights = [0.3, 0.24, 0.2, 0.14, 0.12];
+  const sliceW = baseWeights.slice(0, ptsArr.length);
+  const wSum = sliceW.reduce((a, b) => a + b, 0) || 1;
+  const normalizedWeightedPts = ptsArr.reduce((sum, p, i) => sum + p * (sliceW[i] / wSum), 0);
 
-  // Normalized sub-scores (0-100)
-  const formScore = clamp((weightedPts / 115) * 100, 30, 99);
-  const consistencyScore = clamp(100 - (sd / Math.max(avgPts, 1)) * 68, 35, 97);
+  // Empirical Bayes shrinkage toward neutral baseline (42 pts) so 1-match flukes don't jump ahead of proven 5-match stars
+  const priorPts = 42;
+  const priorWeight = 1.6;
+  const fairFormPts = (normalizedWeightedPts * n + priorPts * priorWeight) / (n + priorWeight);
+  const formScore = clamp((fairFormPts / 82) * 100, 28, 99);
 
-  // Pitch / venue suitability
+  // 2. Fair Consistency Score (FIXES the 1-match stdDev=0 -> 97% bug AND stops punishing centuries!)
+  // Uses Downside Reliability (hit-rate of >= 30 pts + low bust rate < 15 pts) + sample confidence!
+  const hits30 = ptsArr.filter((x) => x >= 30).length / ptsArr.length;
+  const busts15 = ptsArr.filter((x) => x < 15).length / ptsArr.length;
+  // Cap outlier highs (like 160!) before variance calc so scoring a century never HURTS consistency!
+  const cappedArr = ptsArr.map((x) => Math.min(x, Math.max(75, avgPts * 1.15)));
+  const fairSd = stdDev(cappedArr);
+  const rawReliability = clamp(
+    hits30 * 52 + (1 - busts15) * 28 + clamp(100 - (fairSd / Math.max(mean(cappedArr), 1)) * 75, 10, 95) * 0.2,
+    25,
+    96
+  );
+
+  // Blend heavily toward neutral when sample size is small (NO fake 97% for 1-match players!)
+  let consistencyScore;
+  if (sampleSize <= 1) {
+    consistencyScore = clamp(Math.round(38 + Math.min(18, avgPts * 0.25)), 35, 56);
+  } else if (sampleSize === 2) {
+    consistencyScore = clamp(Math.round(rawReliability * 0.55 + 48 * 0.45), 35, 76);
+  } else if (sampleSize <= 3) {
+    consistencyScore = clamp(Math.round(rawReliability * 0.78 + 50 * 0.22), 32, 88);
+  } else {
+    consistencyScore = clamp(Math.round(rawReliability), 32, 95);
+  }
+
+  // Proven sample bonus (rewards players with real 3-5 match history over 1-match unknowns)
+  const sampleBonus =
+    sampleSize >= 5 ? 6 : sampleSize === 4 ? 4 : sampleSize === 3 ? 2 : sampleSize === 2 ? -1 : -5;
+
+  // 3. Pitch / venue suitability
   const isSpinner = /LAO|LS|OS|LAC/.test(player.style);
   const isPacer = /RF|LF|RFM|LFM/.test(player.style);
   let venueFit = 70;
@@ -60,7 +95,7 @@ export const analyzePlayer = (player, teamMeta, { pitchType, format, signal }) =
     venueFit = player.role === 'AR' ? 88 : 76;
   }
 
-  // Format bonus (all-rounders & top-order batters dominate T20/ODI fantasy)
+  // 4. Format bonus
   let formatFit = 72;
   if (format === 'T20I' || format === 'T20') {
     if (player.role === 'AR' && player.overs >= 3) formatFit = 94;
@@ -76,43 +111,57 @@ export const analyzePlayer = (player, teamMeta, { pitchType, format, signal }) =
     else if (player.batPos <= 5) formatFit = 85;
   }
 
-  // News signal adjustment from live web scan
+  // 5. News signal adjustment from live web scan
   const newsDelta = signal?.delta || 0;
 
-  // Composite AI Fantasy Score (0-100)
+  // Composite Fair AI Fantasy Score (0-100)
   const rawScore =
-    formScore * 0.38 +
-    consistencyScore * 0.2 +
-    venueFit * 0.22 +
-    formatFit * 0.2 +
+    formScore * 0.44 +
+    consistencyScore * 0.22 +
+    venueFit * 0.17 +
+    formatFit * 0.17 +
+    sampleBonus +
     newsDelta;
 
   const aiScore = Number(clamp(rawScore, 28, 99).toFixed(1));
 
-  // Risk profile based on ownership % and variance
+  // Data confidence label
+  const sampleConfidence = sampleSize >= 4 ? 'high' : sampleSize >= 2 ? 'medium' : 'low';
+
+  // Risk profile
   const riskTag =
     signal?.type === 'injury'
       ? 'Injury Risk'
-      : player.ownership >= 62
-        ? 'Safe'
-        : player.ownership >= 42
-          ? 'Balanced'
-          : 'Differential';
+      : sampleSize <= 1
+        ? 'Low Data'
+        : player.ownership >= 62
+          ? 'Safe'
+          : player.ownership >= 42
+            ? 'Balanced'
+            : 'Differential';
 
-  // Captaincy suitability (ceiling + dual-discipline AR / top-order / wicket-taker)
-  const ceiling = Math.max(...ptsArr);
+  // Fair Captaincy suitability (ceiling + proven form + multi-match confidence)
   const captainScore = Number(
     (
-      aiScore * 0.55 +
-      clamp((ceiling / 135) * 100, 30, 100) * 0.25 +
-      (player.role === 'AR' ? 18 : player.batPos <= 3 ? 14 : player.role === 'BOWL' ? 10 : 7)
+      aiScore * 0.5 +
+      clamp((ceiling / 135) * 100, 25, 100) * 0.3 +
+      (player.role === 'AR' ? 16 : player.batPos <= 3 ? 13 : player.role === 'BOWL' ? 10 : 7) +
+      (sampleSize >= 4 ? 5 : sampleSize <= 1 ? -6 : 0)
     ).toFixed(1)
   );
 
   // Explainable EN/BN reasons
   const last2 = player.last5.slice(0, 2).map((x) => x.desc).join(', ');
-  const enReasons = [`Avg ${Math.round(avgPts)} pts (Last 2: ${last2})`];
-  const bnReasons = [`গড় ${Math.round(avgPts)} পয়েন্ট (শেষ ২ ম্যাচ: ${last2})`];
+  const enReasons = [
+    sampleSize <= 1
+      ? `Only ${sampleSize} recent match (${last2}) — lower confidence`
+      : `Avg ${Math.round(avgPts)} pts across ${sampleSize} matches (Peak: ${ceiling})`,
+  ];
+  const bnReasons = [
+    sampleSize <= 1
+      ? `মাত্র ${sampleSize}টি ম্যাচের ডেটা (${last2}) — তাই কনফিডেন্স কম`
+      : `${sampleSize} ম্যাচে গড় ${Math.round(avgPts)} পয়েন্ট (সর্বোচ্চ: ${ceiling})`,
+  ];
 
   if (pitchType === 'spin' && isSpinner) {
     enReasons.push('Strong spin-pitch advantage');
@@ -142,6 +191,8 @@ export const analyzePlayer = (player, teamMeta, { pitchType, format, signal }) =
     teamName: teamMeta.name,
     teamColor: teamMeta.color,
     teamAccent: teamMeta.accent,
+    sampleSize,
+    sampleConfidence,
     avgPts: Math.round(avgPts),
     ceiling,
     formScore: Math.round(formScore),

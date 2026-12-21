@@ -233,11 +233,29 @@ export function PlayerAnalysisPanel({
                 </div>
               </div>
 
-              {/* Last 5 Matches Sparkline */}
+              {/* Last 5 Matches Sparkline + Sample Confidence Badge */}
               <div>
-                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {t.last5}
-                </p>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {t.last5}
+                  </p>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
+                      (p.sampleSize ?? p.last5.length) >= 4
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : (p.sampleSize ?? p.last5.length) >= 2
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {p.sampleSize ?? p.last5.length}/5 {lang === 'bn' ? 'ম্যাচ ডেটা' : 'matches'}
+                    {(p.sampleSize ?? p.last5.length) <= 1
+                      ? lang === 'bn'
+                        ? ' • কম ডেটা'
+                        : ' • Low Sample'
+                      : ''}
+                  </span>
+                </div>
                 <div className="grid grid-cols-5 gap-1.5">
                   {p.last5.map((m, idx) => {
                     const heightPct = Math.max(18, Math.round((m.pts / maxPtsInPool) * 100));

@@ -102,6 +102,8 @@ export interface AnalyzedPlayer {
   aiScore: number;
   captainScore: number;
   riskTag: string;
+  sampleSize?: number;
+  sampleConfidence?: 'high' | 'medium' | 'low';
   signal: PlayerSignal | null;
   reason: LocalizedText;
   realMatchesCount?: number;
