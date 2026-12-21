@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: cricai-fantasy-pro
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SPORTMONKS_API_TOKEN
+        sync: false
+      - key: CRICKETDATA_API_KEY
+        sync: false
+      - key: RAPIDAPI_KEY
+        sync: false
+      - key: RAPIDAPI_HOST
+        value: cricbuzz-cricket.p.rapidapi.com
+      - key: CACHE_MATCHES_MINUTES
+        value: "20"
+      - key: CACHE_ANALYSIS_MINUTES
+        value: "30"

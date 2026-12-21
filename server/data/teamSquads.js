@@ -1,0 +1,238 @@
+import { LEAGUE_TEAMS } from './leagueSquads.js';
+
+/**
+ * Comprehensive cricket team metadata & player squads (International + IPL + BBL)
+ * with last-5 form, roles, Dream11-style credits, playing style, and ownership estimates.
+ */
+
+const INTL_TEAMS = {
+  IND: {
+    code: 'IND',
+    name: { en: 'India', bn: 'ভারত' },
+    aliases: ['india', 'ind'],
+    color: '#1d4ed8',
+    accent: '#f97316',
+    players: [
+      { id: 'ind-pant', name: { en: 'R. Pant', bn: 'আর. পন্ত' }, surname: 'pant', role: 'WK', credits: 9.0, style: 'LHB', batPos: 4, overs: 0, ownership: 64, last5: [{ desc: '46(29)', pts: 62 }, { desc: '18(14)', pts: 28 }, { desc: '71(43)', pts: 98 }, { desc: '32(21)', pts: 49 }, { desc: '55(36)', pts: 76 }] },
+      { id: 'ind-rahul', name: { en: 'KL Rahul', bn: 'কেএল রাহুল' }, surname: 'rahul', role: 'WK', credits: 8.5, style: 'RHB', batPos: 5, overs: 0, ownership: 48, last5: [{ desc: '52(44)', pts: 68 }, { desc: '39(31)', pts: 54 }, { desc: '12(11)', pts: 19 }, { desc: '63(48)', pts: 84 }, { desc: '28(22)', pts: 41 }] },
+      { id: 'ind-gill', name: { en: 'S. Gill', bn: 'এস. গিল' }, surname: 'gill', role: 'BAT', credits: 9.5, style: 'RHB', batPos: 1, overs: 0, ownership: 78, last5: [{ desc: '104(92)', pts: 132 }, { desc: '44(30)', pts: 59 }, { desc: '67(48)', pts: 89 }, { desc: '19(15)', pts: 27 }, { desc: '82(58)', pts: 108 }] },
+      { id: 'ind-kohli', name: { en: 'V. Kohli', bn: 'ভি. কোহলি' }, surname: 'kohli', role: 'BAT', credits: 10.0, style: 'RHB', batPos: 3, overs: 0, ownership: 82, last5: [{ desc: '112(98)', pts: 138 }, { desc: '58(41)', pts: 79 }, { desc: '36(28)', pts: 48 }, { desc: '88(66)', pts: 112 }, { desc: '45(34)', pts: 62 }] },
+      { id: 'ind-sky', name: { en: 'S. Yadav', bn: 'এস. যাদব' }, surname: 'yadav', role: 'BAT', credits: 9.5, style: 'RHB', batPos: 4, overs: 0, ownership: 71, last5: [{ desc: '78(39)', pts: 106 }, { desc: '14(10)', pts: 21 }, { desc: '62(31)', pts: 88 }, { desc: '49(26)', pts: 72 }, { desc: '31(19)', pts: 46 }] },
+      { id: 'ind-jaiswal', name: { en: 'Y. Jaiswal', bn: 'ওয়াই. জয়সওয়াল' }, surname: 'jaiswal', role: 'BAT', credits: 9.0, style: 'LHB', batPos: 2, overs: 0, ownership: 62, last5: [{ desc: '68(38)', pts: 94 }, { desc: '29(17)', pts: 43 }, { desc: '84(51)', pts: 114 }, { desc: '7(8)', pts: 11 }, { desc: '51(30)', pts: 74 }] },
+      { id: 'ind-hardik', name: { en: 'H. Pandya', bn: 'এইচ. পান্ডিয়া' }, surname: 'pandya', role: 'AR', credits: 9.5, style: 'RHB / RFM', batPos: 6, overs: 4, ownership: 80, last5: [{ desc: '42 & 2/28', pts: 108 }, { desc: '19 & 1/31', pts: 54 }, { desc: '55 & 2/24', pts: 121 }, { desc: '28 & 0/36', pts: 39 }, { desc: '36 & 1/22', pts: 78 }] },
+      { id: 'ind-axar', name: { en: 'A. Patel', bn: 'এ. প্যাটেল' }, surname: 'axar', role: 'AR', credits: 8.5, style: 'LHB / LAO', batPos: 7, overs: 4, ownership: 54, last5: [{ desc: '26 & 2/21', pts: 88 }, { desc: '12 & 1/29', pts: 46 }, { desc: '34 & 2/18', pts: 96 }, { desc: '8 & 1/26', pts: 39 }, { desc: '21 & 3/24', pts: 104 }] },
+      { id: 'ind-bumrah', name: { en: 'J. Bumrah', bn: 'জে. বুমরাহ' }, surname: 'bumrah', role: 'BOWL', credits: 9.5, style: 'RF', batPos: 10, overs: 4, ownership: 85, last5: [{ desc: '3/22', pts: 86 }, { desc: '2/19', pts: 64 }, { desc: '4/24', pts: 114 }, { desc: '1/28', pts: 34 }, { desc: '2/16', pts: 68 }] },
+      { id: 'ind-arshdeep', name: { en: 'A. Singh', bn: 'অর্শদীপ সিং' }, surname: 'arshdeep', role: 'BOWL', credits: 8.5, style: 'LFM', batPos: 11, overs: 4, ownership: 58, last5: [{ desc: '2/31', pts: 58 }, { desc: '3/27', pts: 82 }, { desc: '1/34', pts: 31 }, { desc: '2/25', pts: 62 }, { desc: '0/38', pts: 8 }] },
+      { id: 'ind-kuldeep', name: { en: 'K. Yadav', bn: 'কুলদীপ যাদব' }, surname: 'kuldeep', role: 'BOWL', credits: 8.5, style: 'LAC', batPos: 9, overs: 4, ownership: 46, last5: [{ desc: '3/29', pts: 84 }, { desc: '1/24', pts: 36 }, { desc: '2/21', pts: 64 }, { desc: '2/30', pts: 58 }, { desc: '1/28', pts: 34 }] },
+      { id: 'ind-siraj', name: { en: 'M. Siraj', bn: 'এম. সিরাজ' }, surname: 'siraj', role: 'BOWL', credits: 8.0, style: 'RFM', batPos: 10, overs: 4, ownership: 32, last5: [{ desc: '1/32', pts: 32 }, { desc: '2/28', pts: 60 }, { desc: '0/36', pts: 6 }, { desc: '3/26', pts: 84 }, { desc: '1/29', pts: 34 }] },
+    ],
+  },
+  AUS: {
+    code: 'AUS',
+    name: { en: 'Australia', bn: 'অস্ট্রেলিয়া' },
+    aliases: ['australia', 'aus', 'aussies'],
+    color: '#ca8a04',
+    accent: '#15803d',
+    players: [
+      { id: 'aus-carey', name: { en: 'A. Carey', bn: 'এ. ক্যারি' }, surname: 'carey', role: 'WK', credits: 8.5, style: 'LHB', batPos: 5, overs: 0, ownership: 49, last5: [{ desc: '44(36)', pts: 58 }, { desc: '27(22)', pts: 39 }, { desc: '68(52)', pts: 88 }, { desc: '19(18)', pts: 29 }, { desc: '51(39)', pts: 67 }] },
+      { id: 'aus-inglis', name: { en: 'J. Inglis', bn: 'জে. ইঙ্গলিস' }, surname: 'inglis', role: 'WK', credits: 8.5, style: 'RHB', batPos: 4, overs: 0, ownership: 52, last5: [{ desc: '64(37)', pts: 89 }, { desc: '12(9)', pts: 20 }, { desc: '48(28)', pts: 69 }, { desc: '33(24)', pts: 49 }, { desc: '22(16)', pts: 34 }] },
+      { id: 'aus-head', name: { en: 'T. Head', bn: 'টি. হেড' }, surname: 'head', role: 'BAT', credits: 9.5, style: 'LHB / OS', batPos: 1, overs: 1, ownership: 81, last5: [{ desc: '92(49)', pts: 128 }, { desc: '41(22)', pts: 64 }, { desc: '76(41)', pts: 108 }, { desc: '11(8)', pts: 18 }, { desc: '63(35)', pts: 92 }] },
+      { id: 'aus-smith', name: { en: 'S. Smith', bn: 'এস. স্মিথ' }, surname: 'smith', role: 'BAT', credits: 9.0, style: 'RHB', batPos: 3, overs: 0, ownership: 57, last5: [{ desc: '71(66)', pts: 89 }, { desc: '38(32)', pts: 51 }, { desc: '59(48)', pts: 76 }, { desc: '24(21)', pts: 33 }, { desc: '86(74)', pts: 108 }] },
+      { id: 'aus-labu', name: { en: 'M. Labuschagne', bn: 'এম. লাবুশেন' }, surname: 'labuschagne', role: 'BAT', credits: 8.5, style: 'RHB', batPos: 4, overs: 1, ownership: 42, last5: [{ desc: '49(45)', pts: 63 }, { desc: '62(58)', pts: 79 }, { desc: '16(18)', pts: 22 }, { desc: '74(64)', pts: 92 }, { desc: '31(29)', pts: 41 }] },
+      { id: 'aus-marsh', name: { en: 'M. Marsh', bn: 'এম. মার্শ' }, surname: 'marsh', role: 'AR', credits: 9.0, style: 'RHB / RFM', batPos: 2, overs: 2, ownership: 66, last5: [{ desc: '54 & 1/24', pts: 92 }, { desc: '28 & 0/18', pts: 41 }, { desc: '67(38)', pts: 89 }, { desc: '15 & 1/21', pts: 44 }, { desc: '44(29)', pts: 63 }] },
+      { id: 'aus-maxwell', name: { en: 'G. Maxwell', bn: 'জি. ম্যাক্সওয়েল' }, surname: 'maxwell', role: 'AR', credits: 9.0, style: 'RHB / OS', batPos: 5, overs: 3, ownership: 69, last5: [{ desc: '38 & 2/26', pts: 101 }, { desc: '6 & 1/22', pts: 38 }, { desc: '71 & 1/30', pts: 118 }, { desc: '21 & 2/19', pts: 78 }, { desc: '14 & 0/28', pts: 22 }] },
+      { id: 'aus-green', name: { en: 'C. Green', bn: 'সি. গ্রিন' }, surname: 'green', role: 'AR', credits: 8.5, style: 'RHB / RFM', batPos: 6, overs: 3, ownership: 45, last5: [{ desc: '34 & 1/29', pts: 68 }, { desc: '48 & 2/33', pts: 102 }, { desc: '19 & 0/24', pts: 29 }, { desc: '27 & 1/25', pts: 58 }, { desc: '41 & 1/31', pts: 76 }] },
+      { id: 'aus-cummins', name: { en: 'P. Cummins', bn: 'পি. কামিন্স' }, surname: 'cummins', role: 'BOWL', credits: 9.0, style: 'RF', batPos: 8, overs: 4, ownership: 74, last5: [{ desc: '2/24', pts: 64 }, { desc: '3/28', pts: 88 }, { desc: '1/30', pts: 36 }, { desc: '2/22', pts: 68 }, { desc: '3/31', pts: 86 }] },
+      { id: 'aus-starc', name: { en: 'M. Starc', bn: 'এম. স্টার্ক' }, surname: 'starc', role: 'BOWL', credits: 9.0, style: 'LF', batPos: 9, overs: 4, ownership: 72, last5: [{ desc: '3/26', pts: 86 }, { desc: '2/32', pts: 58 }, { desc: '4/34', pts: 110 }, { desc: '1/29', pts: 32 }, { desc: '2/27', pts: 62 }] },
+      { id: 'aus-hazlewood', name: { en: 'J. Hazlewood', bn: 'জে. হ্যাজলউড' }, surname: 'hazlewood', role: 'BOWL', credits: 8.5, style: 'RFM', batPos: 11, overs: 4, ownership: 61, last5: [{ desc: '2/18', pts: 66 }, { desc: '2/21', pts: 64 }, { desc: '1/26', pts: 34 }, { desc: '3/23', pts: 88 }, { desc: '1/19', pts: 36 }] },
+      { id: 'aus-zampa', name: { en: 'A. Zampa', bn: 'এ. জাম্পা' }, surname: 'zampa', role: 'BOWL', credits: 8.5, style: 'LS', batPos: 10, overs: 4, ownership: 53, last5: [{ desc: '2/29', pts: 58 }, { desc: '3/24', pts: 84 }, { desc: '1/31', pts: 32 }, { desc: '2/27', pts: 60 }, { desc: '0/34', pts: 6 }] },
+    ],
+  },
+  SL: {
+    code: 'SL',
+    name: { en: 'Sri Lanka', bn: 'শ্রীলঙ্কা' },
+    aliases: ['sri lanka', 'sl'],
+    color: '#1e40af',
+    accent: '#facc15',
+    players: [
+      { id: 'sl-mendis', name: { en: 'K. Mendis', bn: 'কুশল মেন্ডিস' }, surname: 'mendis', role: 'WK', credits: 8.5, style: 'RHB', batPos: 2, overs: 0, ownership: 58, last5: [{ desc: '62(48)', pts: 82 }, { desc: '29(23)', pts: 42 }, { desc: '48(39)', pts: 64 }, { desc: '14(12)', pts: 22 }, { desc: '74(56)', pts: 98 }] },
+      { id: 'sl-sadeera', name: { en: 'S. Samarawickrama', bn: 'এস. সামারাবিক্রমা' }, surname: 'samarawickrama', role: 'WK', credits: 8.0, style: 'RHB', batPos: 4, overs: 0, ownership: 28, last5: [{ desc: '38(35)', pts: 49 }, { desc: '51(46)', pts: 66 }, { desc: '21(19)', pts: 31 }, { desc: '16(17)', pts: 24 }, { desc: '42(38)', pts: 56 }] },
+      { id: 'sl-nissanka', name: { en: 'P. Nissanka', bn: 'পি. নিসাঙ্কা' }, surname: 'nissanka', role: 'BAT', credits: 9.0, style: 'RHB', batPos: 1, overs: 0, ownership: 74, last5: [{ desc: '88(72)', pts: 112 }, { desc: '54(44)', pts: 71 }, { desc: '36(29)', pts: 49 }, { desc: '79(63)', pts: 102 }, { desc: '41(33)', pts: 56 }] },
+      { id: 'sl-asalanka', name: { en: 'C. Asalanka', bn: 'সি. আসালাঙ্কা' }, surname: 'asalanka', role: 'BAT', credits: 8.5, style: 'LHB / OS', batPos: 5, overs: 2, ownership: 61, last5: [{ desc: '64 & 1/18', pts: 104 }, { desc: '33(28)', pts: 44 }, { desc: '49(39)', pts: 67 }, { desc: '22 & 1/24', pts: 56 }, { desc: '56(44)', pts: 74 }] },
+      { id: 'sl-kamindu', name: { en: 'K. Mendis (AR)', bn: 'কামিন্দু মেন্ডিস' }, surname: 'kamindu', role: 'AR', credits: 8.5, style: 'LHB / OS', batPos: 5, overs: 3, ownership: 52, last5: [{ desc: '47 & 1/26', pts: 86 }, { desc: '61(49)', pts: 79 }, { desc: '28 & 2/22', pts: 88 }, { desc: '19(18)', pts: 28 }, { desc: '44 & 1/29', pts: 78 }] },
+      { id: 'sl-hasaranga', name: { en: 'W. Hasaranga', bn: 'ডব্লিউ. হাসারাঙ্গা' }, surname: 'hasaranga', role: 'AR', credits: 9.0, style: 'RHB / LS', batPos: 7, overs: 4, ownership: 77, last5: [{ desc: '24 & 3/26', pts: 112 }, { desc: '14 & 2/28', pts: 74 }, { desc: '31 & 2/22', pts: 98 }, { desc: '8 & 4/25', pts: 118 }, { desc: '19 & 1/31', pts: 52 }] },
+      { id: 'sl-janith', name: { en: 'J. Liyanage', bn: 'জে. লিয়ানাগে' }, surname: 'liyanage', role: 'AR', credits: 7.5, style: 'RHB / RFM', batPos: 6, overs: 3, ownership: 24, last5: [{ desc: '32 & 1/28', pts: 66 }, { desc: '18 & 0/22', pts: 28 }, { desc: '46 & 1/24', pts: 84 }, { desc: '12(14)', pts: 18 }, { desc: '27 & 1/30', pts: 58 }] },
+      { id: 'sl-theekshana', name: { en: 'M. Theekshana', bn: 'এম. থিকশানা' }, surname: 'theekshana', role: 'BOWL', credits: 8.5, style: 'OS', batPos: 9, overs: 4, ownership: 54, last5: [{ desc: '2/24', pts: 62 }, { desc: '1/22', pts: 34 }, { desc: '3/27', pts: 84 }, { desc: '2/28', pts: 58 }, { desc: '1/25', pts: 32 }] },
+      { id: 'sl-pathirana', name: { en: 'M. Pathirana', bn: 'এম. পাথিরানা' }, surname: 'pathirana', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 11, overs: 4, ownership: 63, last5: [{ desc: '3/29', pts: 84 }, { desc: '2/34', pts: 56 }, { desc: '4/31', pts: 110 }, { desc: '1/32', pts: 30 }, { desc: '2/28', pts: 60 }] },
+      { id: 'sl-asitha', name: { en: 'A. Fernando', bn: 'এ. ফার্নান্দো' }, surname: 'fernando', role: 'BOWL', credits: 8.0, style: 'RFM', batPos: 10, overs: 4, ownership: 36, last5: [{ desc: '2/26', pts: 60 }, { desc: '1/30', pts: 32 }, { desc: '2/33', pts: 56 }, { desc: '0/34', pts: 6 }, { desc: '3/28', pts: 82 }] },
+      { id: 'sl-wellalage', name: { en: 'D. Wellalage', bn: 'ডি. ওয়েলালাগে' }, surname: 'wellalage', role: 'AR', credits: 8.0, style: 'LHB / LAO', batPos: 8, overs: 4, ownership: 44, last5: [{ desc: '22 & 2/23', pts: 82 }, { desc: '31 & 1/26', pts: 68 }, { desc: '14 & 2/29', pts: 74 }, { desc: '26 & 3/21', pts: 106 }, { desc: '9 & 0/28', pts: 16 }] },
+      { id: 'sl-chameera', name: { en: 'D. Chameera', bn: 'ডি. চামিরা' }, surname: 'chameera', role: 'BOWL', credits: 7.5, style: 'RF', batPos: 10, overs: 4, ownership: 22, last5: [{ desc: '1/28', pts: 32 }, { desc: '2/31', pts: 58 }, { desc: '1/34', pts: 30 }, { desc: '2/26', pts: 60 }, { desc: '0/36', pts: 4 }] },
+    ],
+  },
+  NZ: {
+    code: 'NZ',
+    name: { en: 'New Zealand', bn: 'নিউজিল্যান্ড' },
+    aliases: ['new zealand', 'nz', 'blackcaps', 'kiwis'],
+    color: '#111827',
+    accent: '#94a3b8',
+    players: [
+      { id: 'nz-conway', name: { en: 'D. Conway', bn: 'ডি. কনওয়ে' }, surname: 'conway', role: 'WK', credits: 9.0, style: 'LHB', batPos: 1, overs: 0, ownership: 66, last5: [{ desc: '74(52)', pts: 98 }, { desc: '41(33)', pts: 54 }, { desc: '28(22)', pts: 41 }, { desc: '86(61)', pts: 112 }, { desc: '19(18)', pts: 29 }] },
+      { id: 'nz-blundell', name: { en: 'T. Blundell', bn: 'টি. ব্লান্ডেল' }, surname: 'blundell', role: 'WK', credits: 8.0, style: 'RHB', batPos: 6, overs: 0, ownership: 31, last5: [{ desc: '36(34)', pts: 49 }, { desc: '52(49)', pts: 68 }, { desc: '14(16)', pts: 24 }, { desc: '44(41)', pts: 58 }, { desc: '27(26)', pts: 38 }] },
+      { id: 'nz-williamson', name: { en: 'K. Williamson', bn: 'কে. উইলিয়ামসন' }, surname: 'williamson', role: 'BAT', credits: 9.5, style: 'RHB', batPos: 3, overs: 0, ownership: 77, last5: [{ desc: '89(74)', pts: 114 }, { desc: '62(51)', pts: 82 }, { desc: '48(39)', pts: 64 }, { desc: '104(88)', pts: 132 }, { desc: '33(29)', pts: 44 }] },
+      { id: 'nz-mitchell', name: { en: 'D. Mitchell', bn: 'ডি. মিচেল' }, surname: 'mitchell', role: 'BAT', credits: 9.0, style: 'RHB', batPos: 4, overs: 1, ownership: 62, last5: [{ desc: '58(41)', pts: 78 }, { desc: '39(29)', pts: 54 }, { desc: '72(53)', pts: 94 }, { desc: '22(18)', pts: 31 }, { desc: '64(48)', pts: 86 }] },
+      { id: 'nz-latham', name: { en: 'T. Latham', bn: 'টি. ল্যাথাম' }, surname: 'latham', role: 'BAT', credits: 8.5, style: 'LHB', batPos: 2, overs: 0, ownership: 41, last5: [{ desc: '47(42)', pts: 61 }, { desc: '29(30)', pts: 39 }, { desc: '68(58)', pts: 86 }, { desc: '18(21)', pts: 26 }, { desc: '54(49)', pts: 71 }] },
+      { id: 'nz-rachin', name: { en: 'R. Ravindra', bn: 'আর. রবীন্দ্র' }, surname: 'ravindra', role: 'AR', credits: 9.5, style: 'LHB / LAO', batPos: 2, overs: 3, ownership: 81, last5: [{ desc: '76 & 1/24', pts: 122 }, { desc: '48 & 2/28', pts: 108 }, { desc: '92(64)', pts: 118 }, { desc: '26 & 1/21', pts: 64 }, { desc: '61 & 0/22', pts: 79 }] },
+      { id: 'nz-phillips', name: { en: 'G. Phillips', bn: 'জি. ফিলিপস' }, surname: 'phillips', role: 'AR', credits: 8.5, style: 'RHB / OS', batPos: 5, overs: 3, ownership: 59, last5: [{ desc: '44 & 2/22', pts: 104 }, { desc: '31 & 1/19', pts: 68 }, { desc: '59(34)', pts: 84 }, { desc: '17 & 2/27', pts: 76 }, { desc: '28 & 1/24', pts: 64 }] },
+      { id: 'nz-santner', name: { en: 'M. Santner', bn: 'এম. স্যান্টনার' }, surname: 'santner', role: 'AR', credits: 8.5, style: 'LHB / LAO', batPos: 7, overs: 4, ownership: 64, last5: [{ desc: '18 & 3/21', pts: 104 }, { desc: '26 & 2/24', pts: 88 }, { desc: '12 & 2/19', pts: 72 }, { desc: '34 & 1/26', pts: 74 }, { desc: '14 & 2/22', pts: 74 }] },
+      { id: 'nz-henry', name: { en: 'M. Henry', bn: 'এম. হেনরি' }, surname: 'henry', role: 'BOWL', credits: 8.5, style: 'RFM', batPos: 9, overs: 4, ownership: 62, last5: [{ desc: '3/26', pts: 86 }, { desc: '2/22', pts: 66 }, { desc: '2/29', pts: 58 }, { desc: '4/31', pts: 112 }, { desc: '1/27', pts: 34 }] },
+      { id: 'nz-orourke', name: { en: 'W. O\'Rourke', bn: 'ডব্লিউ. ও\'রোর্ক' }, surname: 'rourke', role: 'BOWL', credits: 8.0, style: 'RF', batPos: 11, overs: 4, ownership: 48, last5: [{ desc: '3/28', pts: 84 }, { desc: '2/30', pts: 58 }, { desc: '1/24', pts: 36 }, { desc: '3/32', pts: 82 }, { desc: '2/26', pts: 62 }] },
+      { id: 'nz-ferguson', name: { en: 'L. Ferguson', bn: 'এল. ফার্গুসন' }, surname: 'ferguson', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 10, overs: 4, ownership: 54, last5: [{ desc: '2/24', pts: 64 }, { desc: '3/29', pts: 82 }, { desc: '0/34', pts: 8 }, { desc: '2/21', pts: 68 }, { desc: '2/32', pts: 56 }] },
+      { id: 'nz-southee', name: { en: 'T. Southee', bn: 'টি. সাউদি' }, surname: 'southee', role: 'BOWL', credits: 8.0, style: 'RFM', batPos: 10, overs: 4, ownership: 33, last5: [{ desc: '1/29', pts: 32 }, { desc: '2/31', pts: 58 }, { desc: '2/26', pts: 60 }, { desc: '0/35', pts: 6 }, { desc: '1/24', pts: 34 }] },
+    ],
+  },
+  ENG: {
+    code: 'ENG',
+    name: { en: 'England', bn: 'ইংল্যান্ড' },
+    aliases: ['england', 'eng'],
+    color: '#1e3a8a',
+    accent: '#dc2626',
+    players: [
+      { id: 'eng-buttler', name: { en: 'J. Buttler', bn: 'জে. বাটলার' }, surname: 'buttler', role: 'WK', credits: 9.5, style: 'RHB', batPos: 1, overs: 0, ownership: 79, last5: [{ desc: '82(46)', pts: 114 }, { desc: '34(21)', pts: 52 }, { desc: '69(41)', pts: 98 }, { desc: '18(14)', pts: 29 }, { desc: '54(32)', pts: 78 }] },
+      { id: 'eng-salt', name: { en: 'P. Salt', bn: 'পি. সল্ট' }, surname: 'salt', role: 'WK', credits: 9.0, style: 'RHB', batPos: 2, overs: 0, ownership: 68, last5: [{ desc: '68(34)', pts: 98 }, { desc: '12(8)', pts: 21 }, { desc: '88(45)', pts: 124 }, { desc: '29(17)', pts: 45 }, { desc: '46(25)', pts: 69 }] },
+      { id: 'eng-root', name: { en: 'J. Root', bn: 'জে. রুট' }, surname: 'root', role: 'BAT', credits: 9.5, style: 'RHB / OS', batPos: 3, overs: 1, ownership: 72, last5: [{ desc: '94(82)', pts: 118 }, { desc: '58(49)', pts: 76 }, { desc: '76(66)', pts: 96 }, { desc: '31(28)', pts: 44 }, { desc: '112(94)', pts: 138 }] },
+      { id: 'eng-brook', name: { en: 'H. Brook', bn: 'এইচ. ব্রুক' }, surname: 'brook', role: 'BAT', credits: 9.0, style: 'RHB', batPos: 4, overs: 0, ownership: 66, last5: [{ desc: '79(44)', pts: 108 }, { desc: '42(26)', pts: 62 }, { desc: '24(16)', pts: 36 }, { desc: '88(51)', pts: 118 }, { desc: '51(30)', pts: 74 }] },
+      { id: 'eng-duckett', name: { en: 'B. Duckett', bn: 'বি. ডাকেট' }, surname: 'duckett', role: 'BAT', credits: 8.5, style: 'LHB', batPos: 1, overs: 0, ownership: 48, last5: [{ desc: '54(38)', pts: 72 }, { desc: '38(29)', pts: 51 }, { desc: '71(52)', pts: 94 }, { desc: '16(14)', pts: 24 }, { desc: '48(34)', pts: 64 }] },
+      { id: 'eng-stokes', name: { en: 'B. Stokes', bn: 'বি. স্টোকস' }, surname: 'stokes', role: 'AR', credits: 9.5, style: 'LHB / RFM', batPos: 5, overs: 3, ownership: 71, last5: [{ desc: '52 & 2/29', pts: 118 }, { desc: '28 & 1/24', pts: 64 }, { desc: '66 & 1/32', pts: 108 }, { desc: '19 & 2/26', pts: 74 }, { desc: '41 & 1/28', pts: 82 }] },
+      { id: 'eng-livingstone', name: { en: 'L. Livingstone', bn: 'এল. লিভিংস্টোন' }, surname: 'livingstone', role: 'AR', credits: 8.5, style: 'RHB / LS', batPos: 6, overs: 3, ownership: 54, last5: [{ desc: '39 & 1/24', pts: 76 }, { desc: '54 & 2/28', pts: 114 }, { desc: '16 & 0/22', pts: 24 }, { desc: '29 & 1/26', pts: 62 }, { desc: '44 & 1/30', pts: 82 }] },
+      { id: 'eng-curran', name: { en: 'S. Curran', bn: 'স্যাম কারান' }, surname: 'curran', role: 'AR', credits: 8.5, style: 'LHB / LFM', batPos: 7, overs: 4, ownership: 56, last5: [{ desc: '21 & 2/28', pts: 82 }, { desc: '14 & 3/26', pts: 98 }, { desc: '32 & 1/32', pts: 66 }, { desc: '9 & 1/29', pts: 42 }, { desc: '26 & 2/24', pts: 88 }] },
+      { id: 'eng-archer', name: { en: 'J. Archer', bn: 'জে. আর্চার' }, surname: 'archer', role: 'BOWL', credits: 9.0, style: 'RF', batPos: 9, overs: 4, ownership: 69, last5: [{ desc: '3/24', pts: 88 }, { desc: '2/28', pts: 62 }, { desc: '1/31', pts: 34 }, { desc: '3/29', pts: 84 }, { desc: '2/26', pts: 64 }] },
+      { id: 'eng-rashid', name: { en: 'A. Rashid', bn: 'আদিল রশিদ' }, surname: 'rashid', role: 'BOWL', credits: 8.5, style: 'LS', batPos: 10, overs: 4, ownership: 58, last5: [{ desc: '2/22', pts: 66 }, { desc: '3/26', pts: 86 }, { desc: '1/28', pts: 34 }, { desc: '2/24', pts: 64 }, { desc: '2/29', pts: 60 }] },
+      { id: 'eng-wood', name: { en: 'M. Wood', bn: 'এম. উড' }, surname: 'wood', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 11, overs: 4, ownership: 46, last5: [{ desc: '2/29', pts: 60 }, { desc: '3/34', pts: 82 }, { desc: '1/30', pts: 32 }, { desc: '2/24', pts: 64 }, { desc: '0/36', pts: 6 }] },
+      { id: 'eng-robinson', name: { en: 'O. Robinson', bn: 'ও. রবিনসন' }, surname: 'robinson', role: 'BOWL', credits: 8.0, style: 'RFM', batPos: 9, overs: 4, ownership: 34, last5: [{ desc: '3/28', pts: 84 }, { desc: '2/24', pts: 64 }, { desc: '1/29', pts: 34 }, { desc: '2/32', pts: 58 }, { desc: '1/27', pts: 32 }] },
+    ],
+  },
+  BAN: {
+    code: 'BAN',
+    name: { en: 'Bangladesh', bn: 'বাংলাদেশ' },
+    aliases: ['bangladesh', 'ban', 'tigers'],
+    color: '#006a4e',
+    accent: '#f42a41',
+    players: [
+      { id: 'ban-litton', name: { en: 'L. Das', bn: 'লিটন দাস' }, surname: 'litton', role: 'WK', credits: 8.5, style: 'RHB', batPos: 1, overs: 0, ownership: 66, last5: [{ desc: '68(52)', pts: 88 }, { desc: '32(26)', pts: 45 }, { desc: '54(41)', pts: 72 }, { desc: '14(12)', pts: 22 }, { desc: '79(61)', pts: 102 }] },
+      { id: 'ban-mushfiq', name: { en: 'M. Rahim', bn: 'মুশফিকুর রহিম' }, surname: 'mushfiqur', role: 'WK', credits: 8.5, style: 'RHB', batPos: 5, overs: 0, ownership: 48, last5: [{ desc: '56(49)', pts: 74 }, { desc: '41(38)', pts: 55 }, { desc: '63(54)', pts: 82 }, { desc: '22(21)', pts: 31 }, { desc: '38(33)', pts: 51 }] },
+      { id: 'ban-shanto', name: { en: 'N. Shanto', bn: 'নাজমুল শান্ত' }, surname: 'shanto', role: 'BAT', credits: 8.5, style: 'LHB', batPos: 3, overs: 0, ownership: 54, last5: [{ desc: '72(64)', pts: 92 }, { desc: '28(27)', pts: 38 }, { desc: '49(44)', pts: 64 }, { desc: '61(52)', pts: 79 }, { desc: '16(18)', pts: 22 }] },
+      { id: 'ban-hridoy', name: { en: 'T. Hridoy', bn: 'তাওহীদ হৃদয়' }, surname: 'hridoy', role: 'BAT', credits: 8.5, style: 'RHB', batPos: 4, overs: 0, ownership: 61, last5: [{ desc: '64(42)', pts: 86 }, { desc: '48(34)', pts: 67 }, { desc: '39(29)', pts: 54 }, { desc: '71(49)', pts: 94 }, { desc: '22(18)', pts: 31 }] },
+      { id: 'ban-tanzid', name: { en: 'T. Hasan', bn: 'তানজিদ হাসান' }, surname: 'tanzid', role: 'BAT', credits: 8.0, style: 'LHB', batPos: 2, overs: 0, ownership: 38, last5: [{ desc: '46(31)', pts: 64 }, { desc: '19(15)', pts: 29 }, { desc: '58(39)', pts: 78 }, { desc: '9(10)', pts: 14 }, { desc: '41(28)', pts: 56 }] },
+      { id: 'ban-miraz', name: { en: 'M. Hasan Miraz', bn: 'মেহেদী হাসান মিরাজ' }, surname: 'miraz', role: 'AR', credits: 9.0, style: 'RHB / OS', batPos: 6, overs: 4, ownership: 79, last5: [{ desc: '44 & 2/24', pts: 108 }, { desc: '28 & 3/22', pts: 112 }, { desc: '51 & 1/28', pts: 96 }, { desc: '19 & 2/26', pts: 78 }, { desc: '36 & 2/21', pts: 98 }] },
+      { id: 'ban-riyad', name: { en: 'Mahmudullah', bn: 'মাহমুদউল্লাহ' }, surname: 'mahmudullah', role: 'AR', credits: 8.0, style: 'RHB / OS', batPos: 6, overs: 2, ownership: 44, last5: [{ desc: '38 & 1/20', pts: 74 }, { desc: '52(39)', pts: 69 }, { desc: '24 & 0/18', pts: 34 }, { desc: '41(31)', pts: 56 }, { desc: '29 & 1/22', pts: 64 }] },
+      { id: 'ban-rishad', name: { en: 'R. Hossain', bn: 'রিশাদ হোসেন' }, surname: 'rishad', role: 'AR', credits: 8.0, style: 'RHB / LS', batPos: 8, overs: 4, ownership: 51, last5: [{ desc: '18 & 3/27', pts: 102 }, { desc: '12 & 2/29', pts: 72 }, { desc: '24 & 1/26', pts: 58 }, { desc: '8 & 2/24', pts: 68 }, { desc: '29 & 2/30', pts: 86 }] },
+      { id: 'ban-taskin', name: { en: 'T. Ahmed', bn: 'তাসকিন আহমেদ' }, surname: 'taskin', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 9, overs: 4, ownership: 64, last5: [{ desc: '3/26', pts: 86 }, { desc: '2/28', pts: 62 }, { desc: '1/24', pts: 36 }, { desc: '2/30', pts: 58 }, { desc: '3/29', pts: 84 }] },
+      { id: 'ban-fiz', name: { en: 'Mustafizur', bn: 'মুস্তাফিজুর রহমান' }, surname: 'mustafizur', role: 'BOWL', credits: 8.5, style: 'LFM', batPos: 11, overs: 4, ownership: 69, last5: [{ desc: '2/21', pts: 66 }, { desc: '3/24', pts: 88 }, { desc: '2/26', pts: 62 }, { desc: '1/22', pts: 36 }, { desc: '2/28', pts: 60 }] },
+      { id: 'ban-shoriful', name: { en: 'S. Islam', bn: 'শরিফুল ইসলাম' }, surname: 'shoriful', role: 'BOWL', credits: 8.0, style: 'LFM', batPos: 10, overs: 4, ownership: 38, last5: [{ desc: '2/29', pts: 60 }, { desc: '1/26', pts: 34 }, { desc: '2/32', pts: 56 }, { desc: '0/31', pts: 8 }, { desc: '2/24', pts: 64 }] },
+      { id: 'ban-nahid', name: { en: 'N. Rana', bn: 'নাহিদ রানা' }, surname: 'nahid', role: 'BOWL', credits: 7.5, style: 'RF', batPos: 11, overs: 4, ownership: 29, last5: [{ desc: '3/34', pts: 82 }, { desc: '1/31', pts: 30 }, { desc: '2/29', pts: 58 }, { desc: '2/36', pts: 54 }, { desc: '1/28', pts: 32 }] },
+    ],
+  },
+  SA: {
+    code: 'SA',
+    name: { en: 'South Africa', bn: 'দক্ষিণ আফ্রিকা' },
+    aliases: ['south africa', 'sa', 'proteas'],
+    color: '#065f46',
+    accent: '#eab308',
+    players: [
+      { id: 'sa-klaasen', name: { en: 'H. Klaasen', bn: 'এইচ. ক্লাসেন' }, surname: 'klaasen', role: 'WK', credits: 9.5, style: 'RHB', batPos: 4, overs: 0, ownership: 78, last5: [{ desc: '78(41)', pts: 108 }, { desc: '52(29)', pts: 74 }, { desc: '26(17)', pts: 39 }, { desc: '69(38)', pts: 96 }, { desc: '44(26)', pts: 64 }] },
+      { id: 'sa-dekock', name: { en: 'Q. de Kock', bn: 'কিউ. ডি কক' }, surname: 'kock', role: 'WK', credits: 9.0, style: 'LHB', batPos: 1, overs: 0, ownership: 64, last5: [{ desc: '64(44)', pts: 86 }, { desc: '28(19)', pts: 41 }, { desc: '81(54)', pts: 108 }, { desc: '14(12)', pts: 22 }, { desc: '49(33)', pts: 68 }] },
+      { id: 'sa-markram', name: { en: 'A. Markram', bn: 'এ. মার্করাম' }, surname: 'markram', role: 'BAT', credits: 9.0, style: 'RHB / OS', batPos: 3, overs: 2, ownership: 69, last5: [{ desc: '58 & 1/18', pts: 96 }, { desc: '44(32)', pts: 58 }, { desc: '67(48)', pts: 88 }, { desc: '21 & 1/24', pts: 52 }, { desc: '49(36)', pts: 67 }] },
+      { id: 'sa-stubbs', name: { en: 'T. Stubbs', bn: 'টি. স্টাবস' }, surname: 'stubbs', role: 'BAT', credits: 8.5, style: 'RHB', batPos: 5, overs: 1, ownership: 51, last5: [{ desc: '54(31)', pts: 78 }, { desc: '29(19)', pts: 43 }, { desc: '62(39)', pts: 86 }, { desc: '18(14)', pts: 28 }, { desc: '46(29)', pts: 66 }] },
+      { id: 'sa-ackerman', name: { en: 'M. Ackerman', bn: 'এম. অ্যাকারম্যান' }, surname: 'ackerman', role: 'BAT', credits: 8.0, style: 'RHB', batPos: 3, overs: 0, ownership: 26, last5: [{ desc: '71(62)', pts: 92 }, { desc: '36(34)', pts: 48 }, { desc: '48(42)', pts: 62 }, { desc: '24(26)', pts: 31 }, { desc: '59(51)', pts: 76 }] },
+      { id: 'sa-jansen', name: { en: 'M. Jansen', bn: 'এম. জ্যানসেন' }, surname: 'jansen', role: 'AR', credits: 9.0, style: 'LHB / LF', batPos: 7, overs: 4, ownership: 74, last5: [{ desc: '34 & 2/26', pts: 98 }, { desc: '22 & 3/28', pts: 108 }, { desc: '16 & 2/24', pts: 74 }, { desc: '41 & 1/29', pts: 82 }, { desc: '19 & 2/22', pts: 80 }] },
+      { id: 'sa-mulder', name: { en: 'W. Mulder', bn: 'ডব্লিউ. মুলডার' }, surname: 'mulder', role: 'AR', credits: 8.0, style: 'RHB / RFM', batPos: 6, overs: 3, ownership: 38, last5: [{ desc: '28 & 2/24', pts: 88 }, { desc: '39 & 1/28', pts: 76 }, { desc: '14 & 1/26', pts: 44 }, { desc: '32 & 0/30', pts: 42 }, { desc: '24 & 2/29', pts: 82 }] },
+      { id: 'sa-rabada', name: { en: 'K. Rabada', bn: 'কে. রাবাদা' }, surname: 'rabada', role: 'BOWL', credits: 9.0, style: 'RF', batPos: 9, overs: 4, ownership: 76, last5: [{ desc: '3/24', pts: 88 }, { desc: '2/28', pts: 62 }, { desc: '2/22', pts: 66 }, { desc: '3/29', pts: 84 }, { desc: '1/26', pts: 34 }] },
+      { id: 'sa-maharaj', name: { en: 'K. Maharaj', bn: 'কে. মহারাজ' }, surname: 'maharaj', role: 'BOWL', credits: 8.5, style: 'LAO', batPos: 9, overs: 4, ownership: 54, last5: [{ desc: '2/21', pts: 66 }, { desc: '3/24', pts: 88 }, { desc: '1/26', pts: 34 }, { desc: '2/28', pts: 60 }, { desc: '2/25', pts: 62 }] },
+      { id: 'sa-nortje', name: { en: 'A. Nortje', bn: 'এ. নর্টজে' }, surname: 'nortje', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 11, overs: 4, ownership: 48, last5: [{ desc: '2/29', pts: 60 }, { desc: '3/31', pts: 82 }, { desc: '1/28', pts: 32 }, { desc: '0/34', pts: 6 }, { desc: '2/26', pts: 62 }] },
+      { id: 'sa-coetzee', name: { en: 'G. Coetzee', bn: 'জি. কোয়েটজি' }, surname: 'coetzee', role: 'BOWL', credits: 8.0, style: 'RF', batPos: 10, overs: 4, ownership: 36, last5: [{ desc: '2/32', pts: 58 }, { desc: '1/27', pts: 34 }, { desc: '3/34', pts: 80 }, { desc: '2/29', pts: 60 }, { desc: '1/30', pts: 32 }] },
+      { id: 'sa-miller', name: { en: 'D. Miller', bn: 'ডি. মিলার' }, surname: 'miller', role: 'BAT', credits: 8.5, style: 'LHB', batPos: 6, overs: 0, ownership: 44, last5: [{ desc: '46(24)', pts: 69 }, { desc: '22(14)', pts: 34 }, { desc: '58(31)', pts: 86 }, { desc: '14(11)', pts: 21 }, { desc: '39(22)', pts: 58 }] },
+    ],
+  },
+  PAK: {
+    code: 'PAK',
+    name: { en: 'Pakistan', bn: 'পাকিস্তান' },
+    aliases: ['pakistan', 'pak'],
+    color: '#15803d',
+    accent: '#ffffff',
+    players: [
+      { id: 'pak-rizwan', name: { en: 'M. Rizwan', bn: 'এম. রিজওয়ান' }, surname: 'rizwan', role: 'WK', credits: 9.0, style: 'RHB', batPos: 2, overs: 0, ownership: 74, last5: [{ desc: '72(51)', pts: 96 }, { desc: '44(35)', pts: 58 }, { desc: '58(44)', pts: 78 }, { desc: '26(21)', pts: 36 }, { desc: '64(48)', pts: 84 }] },
+      { id: 'pak-babar', name: { en: 'B. Azam', bn: 'বাবর আজম' }, surname: 'babar', role: 'BAT', credits: 9.5, style: 'RHB', batPos: 3, overs: 0, ownership: 78, last5: [{ desc: '84(68)', pts: 108 }, { desc: '39(32)', pts: 51 }, { desc: '68(52)', pts: 88 }, { desc: '52(44)', pts: 69 }, { desc: '24(21)', pts: 33 }] },
+      { id: 'pak-saim', name: { en: 'S. Ayub', bn: 'সাইম আইয়ুব' }, surname: 'ayub', role: 'AR', credits: 8.5, style: 'LHB / OS', batPos: 1, overs: 2, ownership: 66, last5: [{ desc: '68 & 1/19', pts: 108 }, { desc: '42(26)', pts: 62 }, { desc: '54 & 0/22', pts: 72 }, { desc: '18 & 1/24', pts: 48 }, { desc: '79(49)', pts: 106 }] },
+      { id: 'pak-salman', name: { en: 'S. Agha', bn: 'সালমান আগা' }, surname: 'agha', role: 'AR', credits: 8.5, style: 'RHB / OS', batPos: 5, overs: 3, ownership: 51, last5: [{ desc: '49 & 1/24', pts: 88 }, { desc: '32 & 2/26', pts: 94 }, { desc: '26(22)', pts: 36 }, { desc: '61 & 1/29', pts: 102 }, { desc: '18 & 0/21', pts: 26 }] },
+      { id: 'pak-fakhar', name: { en: 'F. Zaman', bn: 'ফখর জামান' }, surname: 'fakhar', role: 'BAT', credits: 8.5, style: 'LHB', batPos: 1, overs: 0, ownership: 48, last5: [{ desc: '62(41)', pts: 84 }, { desc: '14(11)', pts: 21 }, { desc: '78(49)', pts: 106 }, { desc: '28(19)', pts: 42 }, { desc: '34(24)', pts: 49 }] },
+      { id: 'pak-saud', name: { en: 'S. Shakeel', bn: 'সৌদ শাকিল' }, surname: 'shakeel', role: 'BAT', credits: 8.0, style: 'LHB', batPos: 4, overs: 0, ownership: 31, last5: [{ desc: '54(51)', pts: 69 }, { desc: '38(36)', pts: 49 }, { desc: '46(42)', pts: 59 }, { desc: '19(22)', pts: 26 }, { desc: '62(58)', pts: 79 }] },
+      { id: 'pak-shaheen', name: { en: 'S. Afridi', bn: 'শাহীন আফ্রিদি' }, surname: 'afridi', role: 'BOWL', credits: 9.0, style: 'LF', batPos: 9, overs: 4, ownership: 79, last5: [{ desc: '3/26', pts: 86 }, { desc: '2/28', pts: 62 }, { desc: '1/31', pts: 34 }, { desc: '3/24', pts: 88 }, { desc: '2/26', pts: 64 }] },
+      { id: 'pak-naseem', name: { en: 'N. Shah', bn: 'নাসিম শাহ' }, surname: 'naseem', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 10, overs: 4, ownership: 58, last5: [{ desc: '2/24', pts: 64 }, { desc: '2/29', pts: 58 }, { desc: '3/28', pts: 84 }, { desc: '1/26', pts: 34 }, { desc: '2/32', pts: 56 }] },
+      { id: 'pak-haris', name: { en: 'H. Rauf', bn: 'হারিস রউফ' }, surname: 'rauf', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 11, overs: 4, ownership: 62, last5: [{ desc: '3/31', pts: 82 }, { desc: '2/28', pts: 60 }, { desc: '2/34', pts: 56 }, { desc: '0/36', pts: 6 }, { desc: '3/26', pts: 86 }] },
+      { id: 'pak-abrar', name: { en: 'A. Ahmed', bn: 'আবরার আহমেদ' }, surname: 'abrar', role: 'BOWL', credits: 8.0, style: 'LS', batPos: 10, overs: 4, ownership: 42, last5: [{ desc: '3/24', pts: 86 }, { desc: '1/29', pts: 32 }, { desc: '2/22', pts: 66 }, { desc: '2/27', pts: 60 }, { desc: '1/24', pts: 34 }] },
+      { id: 'pak-shadab', name: { en: 'S. Khan', bn: 'শাদাব খান' }, surname: 'shadab', role: 'AR', credits: 8.5, style: 'RHB / LS', batPos: 7, overs: 4, ownership: 49, last5: [{ desc: '26 & 2/26', pts: 88 }, { desc: '19 & 1/28', pts: 54 }, { desc: '34 & 1/30', pts: 72 }, { desc: '12 & 2/24', pts: 72 }, { desc: '28 & 0/32', pts: 38 }] },
+      { id: 'pak-usman', name: { en: 'U. Khan', bn: 'উসমান খান' }, surname: 'usman', role: 'WK', credits: 7.5, style: 'RHB', batPos: 4, overs: 0, ownership: 22, last5: [{ desc: '41(27)', pts: 58 }, { desc: '18(14)', pts: 26 }, { desc: '33(22)', pts: 48 }, { desc: '12(9)', pts: 18 }, { desc: '49(31)', pts: 68 }] },
+    ],
+  },
+  WI: {
+    code: 'WI',
+    name: { en: 'West Indies', bn: 'ওয়েস্ট ইন্ডিজ' },
+    aliases: ['west indies', 'wi', 'windies'],
+    color: '#7f1d1d',
+    accent: '#fbbf24',
+    players: [
+      { id: 'wi-pooran', name: { en: 'N. Pooran', bn: 'এন. পুরান' }, surname: 'pooran', role: 'WK', credits: 9.5, style: 'LHB', batPos: 3, overs: 0, ownership: 81, last5: [{ desc: '86(42)', pts: 120 }, { desc: '48(24)', pts: 71 }, { desc: '62(31)', pts: 89 }, { desc: '19(12)', pts: 29 }, { desc: '54(28)', pts: 79 }] },
+      { id: 'wi-hope', name: { en: 'S. Hope', bn: 'এস. হোপ' }, surname: 'hope', role: 'WK', credits: 9.0, style: 'RHB', batPos: 2, overs: 0, ownership: 62, last5: [{ desc: '74(58)', pts: 96 }, { desc: '41(36)', pts: 54 }, { desc: '68(52)', pts: 88 }, { desc: '24(22)', pts: 33 }, { desc: '52(44)', pts: 69 }] },
+      { id: 'wi-king', name: { en: 'B. King', bn: 'বি. কিং' }, surname: 'king', role: 'BAT', credits: 8.5, style: 'RHB', batPos: 1, overs: 0, ownership: 51, last5: [{ desc: '58(36)', pts: 80 }, { desc: '29(21)', pts: 42 }, { desc: '71(44)', pts: 96 }, { desc: '14(12)', pts: 21 }, { desc: '44(29)', pts: 62 }] },
+      { id: 'wi-powell', name: { en: 'R. Powell', bn: 'আর. পাওয়েল' }, surname: 'powell', role: 'BAT', credits: 8.5, style: 'RHB', batPos: 5, overs: 0, ownership: 48, last5: [{ desc: '48(25)', pts: 72 }, { desc: '24(15)', pts: 36 }, { desc: '64(34)', pts: 92 }, { desc: '16(11)', pts: 24 }, { desc: '39(22)', pts: 58 }] },
+      { id: 'wi-hetmyer', name: { en: 'S. Hetmyer', bn: 'এস. হেটমায়ার' }, surname: 'hetmyer', role: 'BAT', credits: 8.0, style: 'LHB', batPos: 6, overs: 0, ownership: 34, last5: [{ desc: '42(24)', pts: 62 }, { desc: '18(12)', pts: 27 }, { desc: '51(28)', pts: 76 }, { desc: '9(8)', pts: 14 }, { desc: '36(21)', pts: 54 }] },
+      { id: 'wi-russell', name: { en: 'A. Russell', bn: 'আন্দ্রে রাসেল' }, surname: 'russell', role: 'AR', credits: 9.5, style: 'RHB / RF', batPos: 6, overs: 3, ownership: 77, last5: [{ desc: '38 & 2/26', pts: 106 }, { desc: '24 & 3/28', pts: 112 }, { desc: '46 & 1/31', pts: 94 }, { desc: '12 & 2/24', pts: 72 }, { desc: '31 & 1/29', pts: 68 }] },
+      { id: 'wi-shepherd', name: { en: 'R. Shepherd', bn: 'আর. শেফার্ড' }, surname: 'shepherd', role: 'AR', credits: 8.5, style: 'RHB / RFM', batPos: 7, overs: 4, ownership: 54, last5: [{ desc: '22 & 2/29', pts: 84 }, { desc: '34 & 1/32', pts: 72 }, { desc: '16 & 2/26', pts: 76 }, { desc: '28 & 2/24', pts: 92 }, { desc: '11 & 0/34', pts: 18 }] },
+      { id: 'wi-chase', name: { en: 'R. Chase', bn: 'আর. চেজ' }, surname: 'chase', role: 'AR', credits: 8.0, style: 'RHB / OS', batPos: 5, overs: 3, ownership: 44, last5: [{ desc: '31 & 2/21', pts: 94 }, { desc: '18 & 1/24', pts: 52 }, { desc: '42 & 1/26', pts: 84 }, { desc: '22 & 2/28', pts: 82 }, { desc: '14 & 1/22', pts: 48 }] },
+      { id: 'wi-hosein', name: { en: 'A. Hosein', bn: 'এ. হোসেন' }, surname: 'hosein', role: 'BOWL', credits: 8.5, style: 'LAO', batPos: 9, overs: 4, ownership: 66, last5: [{ desc: '3/21', pts: 88 }, { desc: '2/24', pts: 64 }, { desc: '1/22', pts: 36 }, { desc: '2/26', pts: 62 }, { desc: '2/19', pts: 68 }] },
+      { id: 'wi-joseph', name: { en: 'A. Joseph', bn: 'এ. জোসেফ' }, surname: 'joseph', role: 'BOWL', credits: 8.5, style: 'RF', batPos: 10, overs: 4, ownership: 56, last5: [{ desc: '2/28', pts: 62 }, { desc: '3/31', pts: 84 }, { desc: '1/34', pts: 30 }, { desc: '2/26', pts: 64 }, { desc: '2/32', pts: 58 }] },
+      { id: 'wi-motie', name: { en: 'G. Motie', bn: 'জি. মোতি' }, surname: 'motie', role: 'BOWL', credits: 8.5, style: 'LAO', batPos: 10, overs: 4, ownership: 51, last5: [{ desc: '2/24', pts: 64 }, { desc: '3/22', pts: 88 }, { desc: '1/26', pts: 34 }, { desc: '2/29', pts: 60 }, { desc: '1/25', pts: 34 }] },
+      { id: 'wi-seales', name: { en: 'J. Seales', bn: 'জে. সিলস' }, surname: 'seales', role: 'BOWL', credits: 8.0, style: 'RFM', batPos: 11, overs: 4, ownership: 29, last5: [{ desc: '2/26', pts: 62 }, { desc: '1/28', pts: 34 }, { desc: '3/29', pts: 84 }, { desc: '0/31', pts: 6 }, { desc: '1/24', pts: 34 }] },
+    ],
+  },
+  AFG: {
+    code: 'AFG',
+    name: { en: 'Afghanistan', bn: 'আফগানিস্তান' },
+    aliases: ['afghanistan', 'afg'],
+    color: '#1d4ed8',
+    accent: '#dc2626',
+    players: [
+      { id: 'afg-gurbaz', name: { en: 'R. Gurbaz', bn: 'আর. গুরবাজ' }, surname: 'gurbaz', role: 'WK', credits: 9.0, style: 'RHB', batPos: 1, overs: 0, ownership: 77, last5: [{ desc: '79(48)', pts: 108 }, { desc: '34(22)', pts: 49 }, { desc: '68(41)', pts: 94 }, { desc: '12(9)', pts: 19 }, { desc: '56(36)', pts: 78 }] },
+      { id: 'afg-zadran', name: { en: 'I. Zadran', bn: 'ই. জাদরান' }, surname: 'zadran', role: 'BAT', credits: 8.5, style: 'RHB', batPos: 2, overs: 0, ownership: 61, last5: [{ desc: '64(48)', pts: 84 }, { desc: '41(36)', pts: 54 }, { desc: '58(44)', pts: 76 }, { desc: '22(20)', pts: 31 }, { desc: '72(58)', pts: 94 }] },
+      { id: 'afg-atal', name: { en: 'S. Atal', bn: 'এস. অটল' }, surname: 'atal', role: 'BAT', credits: 8.0, style: 'LHB', batPos: 3, overs: 0, ownership: 38, last5: [{ desc: '54(38)', pts: 74 }, { desc: '29(24)', pts: 41 }, { desc: '46(32)', pts: 64 }, { desc: '14(14)', pts: 21 }, { desc: '62(44)', pts: 84 }] },
+      { id: 'afg-shahidi', name: { en: 'H. Shahidi', bn: 'এইচ. শহীদি' }, surname: 'shahidi', role: 'BAT', credits: 8.0, style: 'LHB', batPos: 4, overs: 0, ownership: 29, last5: [{ desc: '48(46)', pts: 62 }, { desc: '36(38)', pts: 48 }, { desc: '52(49)', pts: 68 }, { desc: '19(22)', pts: 26 }, { desc: '42(40)', pts: 55 }] },
+      { id: 'afg-omar', name: { en: 'A. Omarzai', bn: 'এ. ওমরজাই' }, surname: 'omarzai', role: 'AR', credits: 9.0, style: 'RHB / RFM', batPos: 5, overs: 4, ownership: 74, last5: [{ desc: '48 & 2/24', pts: 112 }, { desc: '31 & 1/26', pts: 69 }, { desc: '56 & 2/29', pts: 121 }, { desc: '22 & 1/22', pts: 58 }, { desc: '39 & 2/28', pts: 98 }] },
+      { id: 'afg-nabi', name: { en: 'M. Nabi', bn: 'এম. নবি' }, surname: 'nabi', role: 'AR', credits: 8.5, style: 'RHB / OS', batPos: 6, overs: 4, ownership: 58, last5: [{ desc: '29 & 2/22', pts: 94 }, { desc: '18 & 1/24', pts: 52 }, { desc: '34 & 2/26', pts: 96 }, { desc: '24 & 1/21', pts: 62 }, { desc: '14 & 2/25', pts: 74 }] },
+      { id: 'afg-naib', name: { en: 'G. Naib', bn: 'জি. নাইব' }, surname: 'naib', role: 'AR', credits: 8.0, style: 'RHB / RFM', batPos: 6, overs: 3, ownership: 44, last5: [{ desc: '24 & 2/26', pts: 86 }, { desc: '16 & 1/28', pts: 48 }, { desc: '32 & 2/24', pts: 96 }, { desc: '9 & 1/29', pts: 41 }, { desc: '28 & 1/22', pts: 66 }] },
+      { id: 'afg-rashid', name: { en: 'Rashid Khan', bn: 'রশিদ খান' }, surname: 'rashid', role: 'BOWL', credits: 9.5, style: 'LS', batPos: 8, overs: 4, ownership: 86, last5: [{ desc: '3/21', pts: 90 }, { desc: '2/19', pts: 68 }, { desc: '4/24', pts: 116 }, { desc: '2/22', pts: 66 }, { desc: '1/18', pts: 38 }] },
+      { id: 'afg-farooqi', name: { en: 'F. Farooqi', bn: 'এফ. ফারুকী' }, surname: 'farooqi', role: 'BOWL', credits: 8.5, style: 'LFM', batPos: 11, overs: 4, ownership: 64, last5: [{ desc: '3/24', pts: 88 }, { desc: '2/26', pts: 64 }, { desc: '1/28', pts: 34 }, { desc: '3/22', pts: 88 }, { desc: '2/30', pts: 58 }] },
+      { id: 'afg-noor', name: { en: 'Noor Ahmad', bn: 'নূর আহমেদ' }, surname: 'noor', role: 'BOWL', credits: 8.5, style: 'LAC', batPos: 10, overs: 4, ownership: 54, last5: [{ desc: '2/22', pts: 66 }, { desc: '3/26', pts: 86 }, { desc: '1/24', pts: 36 }, { desc: '2/28', pts: 60 }, { desc: '2/21', pts: 66 }] },
+      { id: 'afg-ghazanfar', name: { en: 'A. Ghazanfar', bn: 'এ. গজানফর' }, surname: 'ghazanfar', role: 'BOWL', credits: 8.0, style: 'OS', batPos: 10, overs: 4, ownership: 48, last5: [{ desc: '3/24', pts: 86 }, { desc: '2/22', pts: 64 }, { desc: '2/28', pts: 60 }, { desc: '4/26', pts: 114 }, { desc: '1/25', pts: 34 }] },
+      { id: 'afg-alikhil', name: { en: 'I. Alikhil', bn: 'ই. আলিখিল' }, surname: 'alikhil', role: 'WK', credits: 7.5, style: 'LHB', batPos: 5, overs: 0, ownership: 18, last5: [{ desc: '32(28)', pts: 42 }, { desc: '18(19)', pts: 24 }, { desc: '28(25)', pts: 38 }, { desc: '14(16)', pts: 20 }, { desc: '36(31)', pts: 48 }] },
+    ],
+  },
+};
+
+export const TEAM_CATALOG = {
+  ...Object.fromEntries(
+    Object.entries(INTL_TEAMS).map(([k, v]) => [k, { ...v, league: 'INTL' }])
+  ),
+  ...LEAGUE_TEAMS,
+};
+
+export const TEAM_CODES = Object.keys(TEAM_CATALOG);
+
+export const findTeamByAlias = (raw) => {
+  const lower = raw.toLowerCase().trim();
+  for (const team of Object.values(TEAM_CATALOG)) {
+    if (team.aliases.some((a) => lower.includes(a))) {
+      return team;
+    }
+  }
+  return null;
+};
