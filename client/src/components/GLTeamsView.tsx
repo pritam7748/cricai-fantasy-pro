@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, CheckCircle2, Copy, Crown, Download, Eye, Sparkles, X } from 'lucide-react';
 import { pickText, ui } from '../i18n/translations';
 import { FantasyTeam, Lang } from '../types/fantasy';
+import { formatShortName } from '../utils/playerName';
 import { CricketAvatar } from './CricketAvatar';
 import { PitchView } from './PitchView';
 
@@ -294,8 +295,11 @@ export function GLTeamsView({
                       C
                     </span>
                   </div>
-                  <span className="truncate text-[11px] font-extrabold text-slate-900">
-                    {pickText(tm.captain.name, lang)}
+                  <span
+                    className="truncate text-[11px] font-extrabold text-slate-900"
+                    title={pickText(tm.captain.name, lang)}
+                  >
+                    {formatShortName(pickText(tm.captain.name, lang))}
                   </span>
                 </div>
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -312,8 +316,11 @@ export function GLTeamsView({
                       VC
                     </span>
                   </div>
-                  <span className="truncate text-[11px] font-bold text-slate-700">
-                    {pickText(tm.viceCaptain.name, lang)}
+                  <span
+                    className="truncate text-[11px] font-bold text-slate-700"
+                    title={pickText(tm.viceCaptain.name, lang)}
+                  >
+                    {formatShortName(pickText(tm.viceCaptain.name, lang))}
                   </span>
                 </div>
               </div>

@@ -1,6 +1,8 @@
-import { CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, X } from 'lucide-react';
 import { pickText, ui } from '../i18n/translations';
 import { AnalyzedPlayer, FantasyTeam, Lang, PlayerRole } from '../types/fantasy';
+import { formatShortName } from '../utils/playerName';
 import { CricketAvatar } from './CricketAvatar';
 
 interface PitchViewProps {
@@ -25,19 +27,25 @@ function PlayerChip({
   isVC,
   isTeamA,
   lang,
+  onInspect,
 }: {
   player: AnalyzedPlayer;
   isC: boolean;
   isVC: boolean;
   isTeamA: boolean;
   lang: Lang;
+  onInspect: (p: AnalyzedPlayer) => void;
 }) {
-  const displayName = pickText(player.name, lang);
-  const shortName =
-    displayName.length > 13 ? displayName.slice(0, 12) + '…' : displayName;
+  const fullName = pickText(player.name, lang);
+  const shortName = formatShortName(fullName);
 
   return (
-    <div className="relative flex w-[78px] flex-col items-center text-center sm:w-[98px]">
+    <button
+      type="button"
+      onClick={() => onInspect(player)}
+      title={fullName}
+      className="relative flex w-[80px] flex-col items-center text-center transition hover:scale-105 focus:outline-none sm:w-[98px]"
+    >
       {isC && (
         <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 translate-x-4 rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-slate-950 shadow-md ring-2 ring-white sm:text-[10px]">
           C
@@ -59,12 +67,11 @@ function PlayerChip({
         ringClass={isC ? 'ring-amber-300' : isVC ? 'ring-slate-200' : 'ring-white/90'}
       />
 
-      {/* Name Pill */}
+      {/* Short Name Pill (e.g., "P Sarkar") */}
       <div
         className={`mt-1 w-full truncate rounded px-1 py-0.5 text-[10px] font-extrabold shadow-sm sm:text-[11px] ${
           isTeamA ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'
         }`}
-        title={displayName}
       >
         {shortName}
       </div>
@@ -73,7 +80,7 @@ function PlayerChip({
       <span className="mt-0.5 text-[9px] font-bold text-emerald-50/95 drop-shadow sm:text-[10px]">
         {player.credits} Cr • {player.teamCode}
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -86,6 +93,7 @@ export function PitchView({
   lineupStatus = 'probable',
 }: PitchViewProps) {
   const t = ui[lang];
+  const [selectedPlayer, setSelectedPlayer] = useState<AnalyzedPlayer | null>(null);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-emerald-900/20 bg-white shadow-md">
@@ -149,6 +157,7 @@ export function PitchView({
                       isVC={team.viceCaptain?.id === p.id}
                       isTeamA={p.teamCode === teamACode}
                       lang={lang}
+                      onInspect={setSelectedPlayer}
                     />
                   ))}
                 </div>
@@ -156,6 +165,50 @@ export function PitchView({
             );
           })}
         </div>
+
+        {/* Tap Player Detail Popup (Shows FULL Name & Stats on click/tap!) */}
+        {selectedPlayer && (
+          <div
+            className="absolute inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-white/97 p-3 text-slate-900 shadow-xl backdrop-blur-sm sm:inset-x-6"
+            role="dialog"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <CricketAvatar
+                playerId={selectedPlayer.id}
+                teamColor={selectedPlayer.teamColor}
+                teamAccent={selectedPlayer.teamAccent}
+                role={selectedPlayer.role}
+                size="md"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black text-slate-900">
+                  {pickText(selectedPlayer.name, lang)}
+                  {team.captain?.id === selectedPlayer.id && (
+                    <span className="ml-1.5 rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-slate-950">
+                      C (2x)
+                    </span>
+                  )}
+                  {team.viceCaptain?.id === selectedPlayer.id && (
+                    <span className="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[9px] font-black text-slate-900">
+                      VC (1.5x)
+                    </span>
+                  )}
+                </p>
+                <p className="truncate text-[11px] font-semibold text-slate-600">
+                  {selectedPlayer.teamCode} • {selectedPlayer.role} • {selectedPlayer.style} • {selectedPlayer.credits} Cr • AI {selectedPlayer.aiScore}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedPlayer(null)}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
+              aria-label={t.closePreview}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Role Counts Footer */}
