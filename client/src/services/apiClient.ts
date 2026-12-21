@@ -1,36 +1,39 @@
 import { AnalysisResponse, AnalyzedPlayer, FantasyTeam, ScanResponse, UpcomingMatch } from '../types/fantasy';
-import { analyzeMatchStatic, generate20GLStatic, scanMatchesStatic } from './localEngine';
+import { generate20GLFromRealPlayers, rebuildBestFromRealPlayers } from './localEngine';
 
 const isGitHubPages = () =>
   typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
 
-const getApiBase = () => {
-  try {
-    const saved = window.localStorage.getItem('cricai-api-base');
-    if (saved) return saved.replace(/\/+$/, '');
-  } catch {
-    // ignore
-  }
-  return '';
+const getBasePath = () => {
+  const b = import.meta.env.BASE_URL || '/';
+  return b.endsWith('/') ? b : `${b}/`;
 };
 
+/**
+ * STRICT LIVE-DATA CLIENT (ZERO dummy data!):
+ * - On local Express server (`localhost:4000`): hits live `/api/*` Waterfall backend.
+ * - On GitHub Pages (`*.github.io`): loads fresh REAL API JSON snapshots built by
+ *   GitHub Actions (`live-data/matches.json` & `live-data/analyses/<id>.json`) using
+ *   encrypted GitHub Repository Secrets — zero dummy data, zero leaked API keys!
+ */
 export async function apiScanMatches(force = false): Promise<ScanResponse> {
-  const base = getApiBase();
-  // On GitHub Pages without a custom backend URL, skip dead /api/* fetch and use static mode immediately
-  if (isGitHubPages() && !base) {
-    return scanMatchesStatic();
-  }
-  try {
-    const res = await fetch(`${base}/api/scan-matches`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ force }),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (isGitHubPages()) {
+    const res = await fetch(`${getBasePath()}live-data/matches.json?t=${Date.now()}`);
+    if (!res.ok) {
+      throw new Error(
+        'Live data snapshot not generated yet. Run the "Deploy to GitHub Pages" GitHub Action once.'
+      );
+    }
     return await res.json();
-  } catch {
-    return scanMatchesStatic();
   }
+
+  const res = await fetch('/api/scan-matches', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ force }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
 }
 
 export async function apiAnalyzeMatch(
@@ -38,11 +41,28 @@ export async function apiAnalyzeMatch(
   lockedIds: string[],
   excludedIds: string[]
 ): Promise<AnalysisResponse> {
-  const base = getApiBase();
-  if (isGitHubPages() && !base) {
-    return analyzeMatchStatic(match, lockedIds, excludedIds);
+  if (isGitHubPages()) {
+    const res = await fetch(`${getBasePath()}live-data/analyses/${match.id}.json?t=${Date.now()}`);
+    if (!res.ok) {
+      throw new Error(
+        `No live squad/stats snapshot available for ${match.teamACode} vs ${match.teamBCode} yet. Choose a match marked with Sportmonks LIVE data.`
+      );
+    }
+    const analysis: AnalysisResponse = await res.json();
+    // If user applied custom Lock / Exclude players, recompute Best 11 strictly from the REAL players
+    if (lockedIds.length > 0 || excludedIds.length > 0) {
+      analysis.bestTeam = rebuildBestFromRealPlayers(
+        analysis.players,
+        match.teamACode,
+        match.teamBCode,
+        lockedIds,
+        excludedIds
+      );
+    }
+    return analysis;
   }
-  const res = await fetch(`${base}/api/analyze-match`, {
+
+  const res = await fetch('/api/analyze-match', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -76,11 +96,11 @@ export async function apiGenerateGL(
   lockedIds: string[],
   excludedIds: string[]
 ): Promise<FantasyTeam[]> {
-  const base = getApiBase();
-  if (isGitHubPages() && !base) {
-    return generate20GLStatic(players, teamACode, teamBCode, lockedIds, excludedIds);
+  if (isGitHubPages()) {
+    return generate20GLFromRealPlayers(players, teamACode, teamBCode, lockedIds, excludedIds);
   }
-  const res = await fetch(`${base}/api/generate-gl`, {
+
+  const res = await fetch('/api/generate-gl', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ players, teamACode, teamBCode, lockedIds, excludedIds, count: 20 }),
