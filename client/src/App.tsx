@@ -21,6 +21,7 @@ import { PitchView } from './components/PitchView';
 import { PlayerAnalysisPanel } from './components/PlayerAnalysisPanel';
 import { TeamCrest } from './components/TeamCrest';
 import { pickText, ui } from './i18n/translations';
+import { apiAnalyzeMatch, apiGenerateGL, apiScanMatches } from './services/apiClient';
 import { formatMatchDateTime } from './utils/dateTime';
 import {
   AnalysisResponse,
@@ -72,7 +73,7 @@ export default function App() {
     document.documentElement.lang = next;
   };
 
-  // Trigger multi-provider waterfall scan (Sportmonks → CricketData → RapidAPI → RSS)
+  // Trigger multi-provider waterfall scan (live server or GitHub Pages static fallback)
   const handleStartScan = async (force = false) => {
     setIsScanning(true);
     setScanError(null);
@@ -81,13 +82,7 @@ export default function App() {
     setAnalysisError(null);
     setGlTeams([]);
     try {
-      const res = await fetch('/api/scan-matches', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ force }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: ScanResponse = await res.json();
+      const data = await apiScanMatches(force);
       setScanData(data);
     } catch (err) {
       setScanError(err instanceof Error ? err.message : 'Scan failed');
@@ -96,7 +91,7 @@ export default function App() {
     }
   };
 
-  // Analyze selected match (real Sportmonks squad + last-5 stats + Live Web RSS intel + Best 11)
+  // Analyze selected match (real Sportmonks squad + last-5 stats or static fallback)
   const handleAnalyzeMatch = async (
     match: UpcomingMatch,
     locks = lockedIds,
@@ -111,30 +106,7 @@ export default function App() {
       setActiveTab('pitch');
     }
     try {
-      const res = await fetch('/api/analyze-match', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          externalId: match.externalId || null,
-          teamACode: match.teamACode,
-          teamBCode: match.teamBCode,
-          teamAName: match.teamA.name,
-          teamBName: match.teamB.name,
-          teamAColor: match.teamA.color,
-          teamBColor: match.teamB.color,
-          format: match.format,
-          pitchType: match.pitchType,
-          startTime: match.startTime || null,
-          provider: match.provider || null,
-          localTeamId: match.localTeamId || null,
-          visitorTeamId: match.visitorTeamId || null,
-          seasonId: match.seasonId || null,
-          lockedIds: locks,
-          excludedIds: excludes,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      const data = await apiAnalyzeMatch(match, locks, excludes);
       setAnalysis(data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -167,21 +139,14 @@ export default function App() {
     setIsGeneratingGl(true);
     setActiveTab('gl');
     try {
-      const res = await fetch('/api/generate-gl', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          players: analysis.players,
-          teamACode: selectedMatch.teamACode,
-          teamBCode: selectedMatch.teamBCode,
-          lockedIds,
-          excludedIds,
-          count: 20,
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setGlTeams(data.teams || []);
+      const teams = await apiGenerateGL(
+        analysis.players,
+        selectedMatch.teamACode,
+        selectedMatch.teamBCode,
+        lockedIds,
+        excludedIds
+      );
+      setGlTeams(teams);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setIsGeneratingGl(false);
@@ -404,9 +369,18 @@ export default function App() {
                 })}
               </div>
 
-              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-200">
-                {scanData.fromCache ? '⚡ Cached • ' : '🟢 Live API • '}
-                {scanData.liveApiMatchesCount ?? scanData.liveWebMatchesCount} API fixtures
+              <span
+                className={`rounded-lg px-2.5 py-1 text-[10px] font-bold ring-1 ${
+                  (scanData.liveApiMatchesCount ?? 0) > 0
+                    ? 'bg-emerald-50 text-emerald-900 ring-emerald-200'
+                    : 'bg-amber-50 text-amber-900 ring-amber-200'
+                }`}
+              >
+                {(scanData.liveApiMatchesCount ?? 0) > 0
+                  ? `${scanData.fromCache ? '⚡ Cached' : '🟢 Live API'} • ${scanData.liveApiMatchesCount} API fixtures`
+                  : lang === 'bn'
+                    ? '📋 স্ট্যাটিক ডেমো মোড (API সার্ভার সংযুক্ত নয়)'
+                    : '📋 Static Mode (INTL/IPL/BBL built-in)'}
               </span>
             </div>
 

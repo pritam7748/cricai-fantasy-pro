@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === 'true' ? '/cricai-fantasy-pro/' : '/',
   root: path.resolve(import.meta.dirname, 'client'),
   plugins: [react(), tailwindcss()],
   server: {
