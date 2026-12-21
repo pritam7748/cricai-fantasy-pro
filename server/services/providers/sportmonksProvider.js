@@ -320,14 +320,81 @@ async function fetchFixtureLineupAndToss(fixtureId) {
 }
 
 /**
+ * Finds a team's OWN most recent completed match of the SAME format (T20I/T20/ODI/TEST)
+ * and extracts the EXACT 11 players who actually played in that match!
+ */
+async function fetchTeamLastMatchXI(teamId, matchFormat = 'T20') {
+  if (!teamId) return { ids: new Set(), players: [], meta: null };
+  const fmtBucket = /test/i.test(matchFormat)
+    ? 'test'
+    : /odi/i.test(matchFormat)
+      ? 'odi'
+      : 't20';
+  const cacheKey = `sm:lastxi:${teamId}:${fmtBucket}`;
+  const cached = getCache(cacheKey);
+  if (cached) return { ...cached, ids: new Set(cached.idList) };
+
+  const token = getToken();
+  if (!token) return { ids: new Set(), players: [], meta: null };
+
+  try {
+    const [homeRes, awayRes] = await Promise.all([
+      fetch(
+        `${BASE}/fixtures?api_token=${token}&filter[status]=Finished&filter[localteam_id]=${teamId}&include=localteam,visitorteam,lineup&sort=-starting_at`,
+        { signal: AbortSignal.timeout(10000) }
+      ).then((r) => (r.ok ? r.json() : { data: [] })),
+      fetch(
+        `${BASE}/fixtures?api_token=${token}&filter[status]=Finished&filter[visitorteam_id]=${teamId}&include=localteam,visitorteam,lineup&sort=-starting_at`,
+        { signal: AbortSignal.timeout(10000) }
+      ).then((r) => (r.ok ? r.json() : { data: [] })),
+    ]);
+
+    const combined = [...(homeRes.data || []), ...(awayRes.data || [])]
+      .filter((f) => Array.isArray(f.lineup) && f.lineup.length >= 16)
+      .sort((a, b) => new Date(b.starting_at) - new Date(a.starting_at));
+
+    const matchSameFmt = combined.find((f) => {
+      const t = (f.type || '').toLowerCase();
+      if (fmtBucket === 'test') return t.includes('test');
+      if (fmtBucket === 'odi') return t.includes('odi');
+      return t.includes('t20');
+    });
+
+    const chosen = matchSameFmt || combined[0];
+    if (!chosen) return { ids: new Set(), players: [], meta: null };
+
+    const xiPlayers = chosen.lineup
+      .filter((p) => Number(p.lineup?.team_id) === Number(teamId) && !p.lineup?.substitution)
+      .slice(0, 11);
+
+    const idList = xiPlayers.map((p) => p.id);
+    const meta = {
+      fixtureId: chosen.id,
+      matchLabel: `${chosen.localteam?.name || ''} vs ${chosen.visitorteam?.name || ''}`.trim(),
+      format: chosen.type || matchFormat,
+      date: chosen.starting_at,
+      xiCount: xiPlayers.length,
+    };
+    const payload = { idList, players: xiPlayers, meta };
+    setCache(cacheKey, payload, 60);
+    return { ...payload, ids: new Set(idList) };
+  } catch {
+    return { ids: new Set(), players: [], meta: null };
+  }
+}
+
+/**
  * Pulls REAL squads & REAL recent match fantasy points from Sportmonks for a fixture!
- * If TOSS / LINEUP IS OUT, automatically drops every squad player NOT in the Playing XI!
+ * - Post-Toss (`lineupStatus: 'confirmed'`): uses OFFICIAL fixture Playing XI & drops non-playing players!
+ * - Pre-Toss (`lineupStatus: 'probable'`): uses each team's OWN LAST MATCH XI (same format!)
+ * - Always returns `fullSquad` (all season squad players + last XI) so user can search, add & remove ANY player!
  */
 export async function fetchSportmonksMatchSquads({
   externalId,
   localTeamId,
   visitorTeamId,
   seasonId,
+  format = 'T20',
   teamACode,
   teamBCode,
   teamAName,
@@ -336,18 +403,19 @@ export async function fetchSportmonksMatchSquads({
   const token = getToken();
   if (!token || !localTeamId || !visitorTeamId) return null;
 
-  const [lineupRes, sqA, sqB, formMap] = await Promise.all([
+  const [lineupRes, sqA, sqB, formMap, lastA, lastB] = await Promise.all([
     fetchFixtureLineupAndToss(externalId),
     fetchTeamSeasonSquad(localTeamId, seasonId),
     fetchTeamSeasonSquad(visitorTeamId, seasonId),
     fetchRecentPlayerFormMap(),
+    fetchTeamLastMatchXI(localTeamId, format),
+    fetchTeamLastMatchXI(visitorTeamId, format),
   ]);
 
   const isConfirmed = Boolean(lineupRes?.isConfirmed);
   const playingRaw = isConfirmed ? lineupRes.lineup : [];
 
-  // Map one player row into our fantasy structure
-  const mapPlayer = (p, teamCode, teamName, inPlayingXI, isSub = false) => {
+  const mapPlayer = (p, teamCode, teamName, { inPlayingXI = false, inLastMatchXI = false, isSub = false }) => {
     const [color, accent] = colorForCode(teamCode);
     const realLast5 = formMap[p.id] || [];
     const hasRealStats = realLast5.length > 0;
@@ -379,35 +447,67 @@ export async function fetchSportmonksMatchSquads({
       hasRealStats,
       realMatchesCount: realLast5.length,
       inPlayingXI,
+      inLastMatchXI,
       isCaptainXI: Boolean(p.lineup?.captain),
       isWicketkeeperXI: Boolean(p.lineup?.wicketkeeper),
       isSubstitute: isSub,
-      _sort: (hasRealStats ? 1000 : 0) + baseAvg,
       _team: { code: teamCode, name: teamName, color, accent },
     };
   };
 
-  // ================= CASE A: LINEUP IS OUT (POST-TOSS!) =================
+  // Deduplicate union of season squad + last match XI + confirmed XI
+  const buildFullPool = (seasonList, lastRes, confirmedList, teamCode, teamName) => {
+    const byId = new Map();
+    const lastIds = lastRes?.ids || new Set();
+    const confIds = new Set(confirmedList.map((p) => p.id));
+
+    for (const p of seasonList) {
+      if (!byId.has(p.id)) {
+        byId.set(
+          p.id,
+          mapPlayer(p, teamCode, teamName, {
+            inPlayingXI: isConfirmed ? confIds.has(p.id) : lastIds.has(p.id),
+            inLastMatchXI: lastIds.has(p.id),
+          })
+        );
+      }
+    }
+    for (const p of lastRes?.players || []) {
+      if (!byId.has(p.id)) {
+        byId.set(
+          p.id,
+          mapPlayer(p, teamCode, teamName, {
+            inPlayingXI: isConfirmed ? confIds.has(p.id) : true,
+            inLastMatchXI: true,
+          })
+        );
+      }
+    }
+    for (const p of confirmedList) {
+      byId.set(
+        p.id,
+        mapPlayer(p, teamCode, teamName, {
+          inPlayingXI: true,
+          inLastMatchXI: lastIds.has(p.id),
+        })
+      );
+    }
+    return Array.from(byId.values());
+  };
+
+  // ================= CASE A: OFFICIAL LINEUP IS OUT (POST-TOSS!) =================
   if (isConfirmed) {
-    const xiA = playingRaw
-      .filter((p) => Number(p.lineup?.team_id) === Number(localTeamId) && !p.lineup?.substitution)
-      .map((p) => mapPlayer(p, teamACode, teamAName, true, false));
-    const xiB = playingRaw
-      .filter((p) => Number(p.lineup?.team_id) === Number(visitorTeamId) && !p.lineup?.substitution)
-      .map((p) => mapPlayer(p, teamBCode, teamBName, true, false));
+    const confA = playingRaw.filter((p) => Number(p.lineup?.team_id) === Number(localTeamId) && !p.lineup?.substitution);
+    const confB = playingRaw.filter((p) => Number(p.lineup?.team_id) === Number(visitorTeamId) && !p.lineup?.substitution);
 
-    const playingIds = new Set([...xiA, ...xiB].map((p) => p.rawPlayerId));
-    const excludedNonPlayingPlayers = [
-      ...sqA
-        .filter((p) => !playingIds.has(p.id))
-        .map((p) => ({ id: `sm-p-${p.id}`, name: p.fullname, teamCode: teamACode, role: mapRole(p.position?.name || '') })),
-      ...sqB
-        .filter((p) => !playingIds.has(p.id))
-        .map((p) => ({ id: `sm-p-${p.id}`, name: p.fullname, teamCode: teamBCode, role: mapRole(p.position?.name || '') })),
-    ].slice(0, 30);
-
-    const players = [...xiA, ...xiB];
-    const realStatsPlayers = players.filter((p) => p.hasRealStats).length;
+    const fullA = buildFullPool(sqA, lastA, confA, teamACode, teamAName);
+    const fullB = buildFullPool(sqB, lastB, confB, teamBCode, teamBName);
+    const fullSquad = [...fullA, ...fullB];
+    const activePlayers = fullSquad.filter((p) => p.inPlayingXI);
+    const excludedNonPlayingPlayers = fullSquad
+      .filter((p) => !p.inPlayingXI)
+      .map((p) => ({ id: p.id, name: p.name.en, teamCode: p._team.code, role: p.role }))
+      .slice(0, 40);
 
     return {
       source: 'sportmonks-live',
@@ -417,42 +517,39 @@ export async function fetchSportmonksMatchSquads({
       matchStatus: lineupRes.status,
       excludedNonPlayingCount: excludedNonPlayingPlayers.length,
       excludedNonPlayingPlayers,
-      realStatsPlayers,
-      totalPlayers: players.length,
-      players,
+      lastMatchMeta: { teamA: lastA.meta, teamB: lastB.meta },
+      realStatsPlayers: activePlayers.filter((p) => p.hasRealStats).length,
+      totalPlayers: activePlayers.length,
+      players: activePlayers,
+      fullSquad,
     };
   }
 
-  // ================= CASE B: PRE-TOSS (PROBABLE SQUAD) =================
-  if (sqA.length < 8 || sqB.length < 8) return null;
+  // ================= CASE B: PRE-TOSS (USE TEAM'S OWN LAST MATCH XI!) =================
+  const fullA = buildFullPool(sqA, lastA, [], teamACode, teamAName);
+  const fullB = buildFullPool(sqB, lastB, [], teamBCode, teamBName);
+  const fullSquad = [...fullA, ...fullB];
 
-  const pickSquad = (rawSquad, teamCode, teamName) => {
-    const enriched = rawSquad.map((p) => mapPlayer(p, teamCode, teamName, true, false));
-    enriched.sort((a, b) => b._sort - a._sort);
-    const picked = [];
-    const used = new Set();
-    for (const [role, need] of [['WK', 2], ['BAT', 4], ['AR', 3], ['BOWL', 4]]) {
-      for (const p of enriched) {
-        if (used.has(p.id) || p.role !== role) continue;
-        if (picked.filter((x) => x.role === role).length >= need) break;
-        picked.push(p);
-        used.add(p.id);
-      }
+  // Prefer each team's ACTUAL last match XI (11 + 11 = 22); pad safely from season squad only if <11
+  const activeA = fullA.filter((p) => p.inLastMatchXI);
+  const activeB = fullB.filter((p) => p.inLastMatchXI);
+
+  const padIfShort = (active, full) => {
+    if (active.length >= 11) return active;
+    const used = new Set(active.map((x) => x.id));
+    const extras = full
+      .filter((x) => !used.has(x.id))
+      .sort((a, b) => (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) || b.ownership - a.ownership);
+    for (const p of extras) {
+      if (active.length >= 11) break;
+      active.push({ ...p, inPlayingXI: true });
+      used.add(p.id);
     }
-    for (const p of enriched) {
-      if (picked.length >= 13) break;
-      if (!used.has(p.id)) {
-        picked.push(p);
-        used.add(p.id);
-      }
-    }
-    return picked;
+    return active;
   };
 
-  const playersA = pickSquad(sqA, teamACode, teamAName);
-  const playersB = pickSquad(sqB, teamBCode, teamBName);
-  const players = [...playersA, ...playersB];
-  const realStatsPlayers = players.filter((p) => p.hasRealStats).length;
+  const players = [...padIfShort(activeA, fullA), ...padIfShort(activeB, fullB)];
+  if (players.length < 16) return null;
 
   return {
     source: 'sportmonks-live',
@@ -462,8 +559,10 @@ export async function fetchSportmonksMatchSquads({
     matchStatus: lineupRes?.status || 'NS',
     excludedNonPlayingCount: 0,
     excludedNonPlayingPlayers: [],
-    realStatsPlayers,
+    lastMatchMeta: { teamA: lastA.meta, teamB: lastB.meta },
+    realStatsPlayers: players.filter((p) => p.hasRealStats).length,
     totalPlayers: players.length,
     players,
+    fullSquad,
   };
 }

@@ -135,6 +135,7 @@ export async function resolveRealSquads(matchContext) {
       localTeamId: matchContext.localTeamId,
       visitorTeamId: matchContext.visitorTeamId,
       seasonId: matchContext.seasonId,
+      format: matchContext.format,
       teamACode: matchContext.teamACode,
       teamBCode: matchContext.teamBCode,
       teamAName: matchContext.teamAName || { en: matchContext.teamACode, bn: matchContext.teamACode },

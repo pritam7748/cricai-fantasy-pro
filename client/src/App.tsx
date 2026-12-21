@@ -15,13 +15,16 @@ import {
   Search,
   Sparkles,
   Trophy,
+  UserPlus,
 } from 'lucide-react';
 import { GLTeamsView } from './components/GLTeamsView';
 import { PitchView } from './components/PitchView';
 import { PlayerAnalysisPanel } from './components/PlayerAnalysisPanel';
+import { SquadManagerModal } from './components/SquadManagerModal';
 import { TeamCrest } from './components/TeamCrest';
 import { pickText, ui } from './i18n/translations';
 import { apiAnalyzeMatch, apiGenerateGL, apiScanMatches } from './services/apiClient';
+import { rebuildBestFromRealPlayers } from './services/localEngine';
 import { formatMatchDateTime } from './utils/dateTime';
 import {
   AnalysisResponse,
@@ -55,8 +58,9 @@ export default function App() {
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [lockedIds, setLockedIds] = useState<string[]>([]);
   const [excludedIds, setExcludedIds] = useState<string[]>([]);
+  const [squadModalOpen, setSquadModalOpen] = useState(false);
 
-  // Step 3: 20 GL Teams state
+  // Step 3: 24 Contest Teams state (2 H2H + 2 SL + 20 GL)
   const [isGeneratingGl, setIsGeneratingGl] = useState(false);
   const [glTeams, setGlTeams] = useState<FantasyTeam[]>([]);
   const [activeTab, setActiveTab] = useState<AppTab>('pitch');
@@ -132,6 +136,45 @@ export default function App() {
   const handleToggleExclude = (id: string) => {
     setLockedIds((prev) => prev.filter((x) => x !== id));
     setExcludedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  // Full searchable pool (all season squad + last match XI + confirmed XI)
+  const fullSquad = analysis?.fullSquad && analysis.fullSquad.length > 0 ? analysis.fullSquad : analysis?.players || [];
+
+  const applyActivePlayers = (nextPlayers: typeof fullSquad) => {
+    if (!analysis || !selectedMatch) return;
+    const sorted = [...nextPlayers].sort((a, b) => b.aiScore - a.aiScore);
+    const nextBest = rebuildBestFromRealPlayers(
+      sorted,
+      selectedMatch.teamACode,
+      selectedMatch.teamBCode,
+      lockedIds,
+      excludedIds
+    );
+    setAnalysis({ ...analysis, players: sorted, bestTeam: nextBest });
+    setGlTeams([]);
+  };
+
+  const handleAddPlayerToSquad = (id: string) => {
+    if (!analysis) return;
+    if (analysis.players.some((p) => p.id === id)) return;
+    const found = fullSquad.find((p) => p.id === id);
+    if (!found) return;
+    applyActivePlayers([...analysis.players, found]);
+  };
+
+  const handleRemovePlayerFromSquad = (id: string) => {
+    if (!analysis || analysis.players.length <= 11) return;
+    setLockedIds((prev) => prev.filter((x) => x !== id));
+    setExcludedIds((prev) => prev.filter((x) => x !== id));
+    applyActivePlayers(analysis.players.filter((p) => p.id !== id));
+  };
+
+  const handleResetSquadToDefault = () => {
+    if (!selectedMatch) return;
+    setLockedIds([]);
+    setExcludedIds([]);
+    handleAnalyzeMatch(selectedMatch, [], [], true);
   };
 
   const handleGenerateGL = async () => {
@@ -565,18 +608,31 @@ export default function App() {
                 </div>
               </div>
 
-              <button
-                onClick={handleGenerateGL}
-                disabled={isGeneratingGl || isAnalyzing || !analysis}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-md transition hover:opacity-95 disabled:opacity-60 sm:text-sm"
-              >
-                <Sparkles className={`h-4 w-4 ${isGeneratingGl ? 'animate-spin' : ''}`} />
-                {isGeneratingGl
-                  ? t.generatingGl
-                  : lang === 'bn'
-                    ? '২৪টি টিম বানান (H2H/SL/GL)'
-                    : 'Generate 24 Teams (H2H/SL/GL)'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {analysis && (
+                  <button
+                    onClick={() => setSquadModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-slate-800 sm:text-sm"
+                  >
+                    <UserPlus className="h-4 w-4 text-emerald-300" />
+                    {lang === 'bn'
+                      ? `স্কোয়াড (${analysis.players.length}/${fullSquad.length})`
+                      : `Squad (${analysis.players.length}/${fullSquad.length})`}
+                  </button>
+                )}
+                <button
+                  onClick={handleGenerateGL}
+                  disabled={isGeneratingGl || isAnalyzing || !analysis}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-md transition hover:opacity-95 disabled:opacity-60 sm:text-sm"
+                >
+                  <Sparkles className={`h-4 w-4 ${isGeneratingGl ? 'animate-spin' : ''}`} />
+                  {isGeneratingGl
+                    ? t.generatingGl
+                    : lang === 'bn'
+                      ? '২৪টি টিম বানান (H2H/SL/GL)'
+                      : 'Generate 24 Teams (H2H/SL/GL)'}
+                </button>
+              </div>
             </div>
 
             {analysisError ? (
@@ -640,6 +696,23 @@ export default function App() {
                         🪙 {pickText(analysis.tossInfo, lang)}
                       </p>
                     )}
+
+                    {/* Real Last-Match XI Source Verification */}
+                    {analysis.lineupStatus !== 'confirmed' &&
+                      (analysis.lastMatchMeta?.teamA || analysis.lastMatchMeta?.teamB) && (
+                        <div className="flex flex-wrap gap-1.5 pt-0.5 text-[10.5px] font-bold">
+                          {analysis.lastMatchMeta.teamA && (
+                            <span className="rounded-md bg-white/80 px-2 py-0.5 text-slate-800 ring-1 ring-amber-300/70">
+                              ✓ {selectedMatch.teamACode}: {lang === 'bn' ? 'গত ম্যাচ' : 'Last XI'} ({analysis.lastMatchMeta.teamA.matchLabel}, {analysis.lastMatchMeta.teamA.date?.slice(0, 10)})
+                            </span>
+                          )}
+                          {analysis.lastMatchMeta.teamB && (
+                            <span className="rounded-md bg-white/80 px-2 py-0.5 text-slate-800 ring-1 ring-amber-300/70">
+                              ✓ {selectedMatch.teamBCode}: {lang === 'bn' ? 'গত ম্যাচ' : 'Last XI'} ({analysis.lastMatchMeta.teamB.matchLabel}, {analysis.lastMatchMeta.teamB.date?.slice(0, 10)})
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                     {(() => {
                       const dt = formatMatchDateTime(
@@ -880,10 +953,12 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Tab 2: Deep 22-Player Analysis */}
+                {/* Tab 2: Deep Active-Pool Player Analysis + Add/Delete Controls */}
                 {activeTab === 'players' && (
                   <PlayerAnalysisPanel
                     players={analysis.players}
+                    fullSquadCount={fullSquad.length}
+                    lineupStatus={analysis.lineupStatus}
                     lang={lang}
                     teamACode={selectedMatch.teamACode}
                     teamBCode={selectedMatch.teamBCode}
@@ -891,12 +966,14 @@ export default function App() {
                     excludedIds={excludedIds}
                     onToggleLock={handleToggleLock}
                     onToggleExclude={handleToggleExclude}
+                    onRemoveFromSquad={handleRemovePlayerFromSquad}
+                    onOpenSquadManager={() => setSquadModalOpen(true)}
                     onResetLocks={() => {
                       setLockedIds([]);
                       setExcludedIds([]);
                     }}
                     onRebuildBest={() =>
-                      handleAnalyzeMatch(selectedMatch, lockedIds, excludedIds, true)
+                      applyActivePlayers(analysis.players)
                     }
                     isRebuilding={isAnalyzing}
                   />
@@ -967,6 +1044,23 @@ export default function App() {
 
         <footer className="mt-4 text-center text-[11px] text-slate-500">{t.disclaimer}</footer>
       </main>
+
+      {/* Full Searchable Squad Manager Modal (Add / Remove Players) */}
+      {selectedMatch && analysis && (
+        <SquadManagerModal
+          isOpen={squadModalOpen}
+          onClose={() => setSquadModalOpen(false)}
+          fullSquad={fullSquad}
+          activeIds={analysis.players.map((p) => p.id)}
+          teamACode={selectedMatch.teamACode}
+          teamBCode={selectedMatch.teamBCode}
+          lineupStatus={analysis.lineupStatus}
+          lang={lang}
+          onAddPlayer={handleAddPlayerToSquad}
+          onRemovePlayer={handleRemovePlayerFromSquad}
+          onResetDefault={handleResetSquadToDefault}
+        />
+      )}
     </div>
   );
 }

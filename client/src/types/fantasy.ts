@@ -104,6 +104,21 @@ export interface AnalyzedPlayer {
   riskTag: string;
   signal: PlayerSignal | null;
   reason: LocalizedText;
+  realMatchesCount?: number;
+  inPlayingXI?: boolean;
+  inLastMatchXI?: boolean;
+  isCaptainXI?: boolean;
+  isWicketkeeperXI?: boolean;
+  hasRealStats?: boolean;
+  _team?: TeamBadge;
+}
+
+export interface LastMatchMetaItem {
+  fixtureId: number;
+  matchLabel: string;
+  format: string;
+  date: string;
+  xiCount: number;
 }
 
 export interface FantasyTeam {
@@ -135,6 +150,10 @@ export interface AnalysisResponse {
   startTime?: string | null;
   excludedNonPlayingCount?: number;
   excludedNonPlayingPlayers?: Array<{ id: string; name: string; teamCode: string; role: string }>;
+  lastMatchMeta?: {
+    teamA: LastMatchMetaItem | null;
+    teamB: LastMatchMetaItem | null;
+  } | null;
   matchMeta: {
     teamA: TeamBadge;
     teamB: TeamBadge;
@@ -159,6 +178,7 @@ export interface AnalysisResponse {
     }>;
   };
   players: AnalyzedPlayer[];
+  fullSquad?: AnalyzedPlayer[];
   bestTeam: FantasyTeam;
   analyzedAt: string;
 }

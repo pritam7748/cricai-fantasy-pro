@@ -331,6 +331,7 @@ export async function runMatchAnalysis({
 }) {
   // 1. Try REAL live squad + OFFICIAL Playing XI (after toss!) + REAL last-5 stats via Sportmonks
   let rawPlayers = [];
+  let rawFullSquad = [];
   let dataSource = 'curated-db';
   let realStatsPlayers = 0;
   let lineupStatus = 'probable';
@@ -338,6 +339,7 @@ export async function runMatchAnalysis({
   let resolvedStartTime = startTime;
   let excludedNonPlayingCount = 0;
   let excludedNonPlayingPlayers = [];
+  let lastMatchMeta = null;
 
   const realResult = await resolveRealSquads({
     externalId,
@@ -345,6 +347,7 @@ export async function runMatchAnalysis({
     localTeamId,
     visitorTeamId,
     seasonId,
+    format,
     teamACode,
     teamBCode,
     teamAName,
@@ -353,6 +356,7 @@ export async function runMatchAnalysis({
 
   if (realResult && realResult.players.length >= 16) {
     rawPlayers = realResult.players;
+    rawFullSquad = realResult.fullSquad || realResult.players;
     dataSource = realResult.source; // 'sportmonks-live'
     realStatsPlayers = realResult.realStatsPlayers;
     lineupStatus = realResult.lineupStatus || 'probable';
@@ -360,6 +364,7 @@ export async function runMatchAnalysis({
     if (realResult.startingAt) resolvedStartTime = realResult.startingAt;
     excludedNonPlayingCount = realResult.excludedNonPlayingCount || 0;
     excludedNonPlayingPlayers = realResult.excludedNonPlayingPlayers || [];
+    lastMatchMeta = realResult.lastMatchMeta || null;
   } else {
     // 2. Fallback to built-in curated squad database when API match lacks squad IDs
     const teamA = TEAM_CATALOG[teamACode];
@@ -373,6 +378,7 @@ export async function runMatchAnalysis({
       ...teamA.players.map((p) => ({ ...p, _team: teamA })),
       ...teamB.players.map((p) => ({ ...p, _team: teamB })),
     ];
+    rawFullSquad = rawPlayers;
   }
 
   const metaA = rawPlayers.find((p) => p._team?.code === teamACode)?._team || {
@@ -388,10 +394,11 @@ export async function runMatchAnalysis({
     accent: '#eab308',
   };
 
-  const webIntel = await fetchMatchWebIntel(teamACode, teamBCode, rawPlayers);
+  const webIntel = await fetchMatchWebIntel(teamACode, teamBCode, rawFullSquad);
   const effectivePitch = webIntel.pitchHint || pitchType;
 
-  const analyzedPlayers = rawPlayers
+  // Analyze FULL squad so any player searched & added later already has full AI stats!
+  const analyzedFullSquad = rawFullSquad
     .map((p) =>
       analyzePlayer(p, p._team, {
         pitchType: effectivePitch,
@@ -400,6 +407,9 @@ export async function runMatchAnalysis({
       })
     )
     .sort((a, b) => b.aiScore - a.aiScore);
+
+  const activeIds = new Set(rawPlayers.map((p) => p.id));
+  const analyzedPlayers = analyzedFullSquad.filter((p) => activeIds.has(p.id));
 
   const bestTeam = buildBestTeam(analyzedPlayers, lockedIds, excludedIds);
 
@@ -440,6 +450,7 @@ export async function runMatchAnalysis({
     lineupStatus,
     tossInfo,
     startTime: resolvedStartTime,
+    lastMatchMeta,
     excludedNonPlayingCount,
     excludedNonPlayingPlayers,
     matchMeta: {
@@ -465,6 +476,7 @@ export async function runMatchAnalysis({
         })),
     },
     players: analyzedPlayers,
+    fullSquad: analyzedFullSquad,
     bestTeam,
     analyzedAt: new Date().toISOString(),
   };

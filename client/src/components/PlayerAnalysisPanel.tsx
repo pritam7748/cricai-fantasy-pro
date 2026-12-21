@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Ban, Flame, Lock, RefreshCw, Unlock } from 'lucide-react';
+import { AlertTriangle, Ban, Flame, Lock, RefreshCw, Trash2, Unlock, UserPlus } from 'lucide-react';
 import { pickText, ui } from '../i18n/translations';
 import { AnalyzedPlayer, Lang, PlayerRole } from '../types/fantasy';
 import { CricketAvatar } from './CricketAvatar';
 
 interface PlayerAnalysisPanelProps {
   players: AnalyzedPlayer[];
+  fullSquadCount?: number;
+  lineupStatus?: 'confirmed' | 'probable';
   lang: Lang;
   teamACode: string;
   teamBCode: string;
@@ -13,6 +15,8 @@ interface PlayerAnalysisPanelProps {
   excludedIds: string[];
   onToggleLock: (id: string) => void;
   onToggleExclude: (id: string) => void;
+  onRemoveFromSquad?: (id: string) => void;
+  onOpenSquadManager?: () => void;
   onResetLocks: () => void;
   onRebuildBest: () => void;
   isRebuilding: boolean;
@@ -27,6 +31,8 @@ const ROLE_COLORS: Record<PlayerRole, string> = {
 
 export function PlayerAnalysisPanel({
   players,
+  fullSquadCount,
+  lineupStatus = 'probable',
   lang,
   teamACode,
   teamBCode,
@@ -34,6 +40,8 @@ export function PlayerAnalysisPanel({
   excludedIds,
   onToggleLock,
   onToggleExclude,
+  onRemoveFromSquad,
+  onOpenSquadManager,
   onResetLocks,
   onRebuildBest,
   isRebuilding,
@@ -60,7 +68,18 @@ export function PlayerAnalysisPanel({
       {/* Custom Lock/Exclude Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5">
         <p className="text-xs font-semibold text-emerald-950">{t.customLocksHint}</p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenSquadManager && (
+            <button
+              onClick={onOpenSquadManager}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800"
+            >
+              <UserPlus className="h-3.5 w-3.5 text-emerald-300" />
+              {lang === 'bn'
+                ? `প্লেয়ার যোগ / স্কোয়াড (${fullSquadCount || players.length})`
+                : `Add / Manage Squad (${fullSquadCount || players.length})`}
+            </button>
+          )}
           {(lockedIds.length > 0 || excludedIds.length > 0) && (
             <button
               onClick={onResetLocks}
@@ -152,6 +171,16 @@ export function PlayerAnalysisPanel({
                       >
                         {p.role}
                       </span>
+                      {lineupStatus === 'confirmed' && p.inPlayingXI && (
+                        <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black text-white">
+                          {lang === 'bn' ? 'অফিসিয়াল XI' : 'OFFICIAL XI'}
+                        </span>
+                      )}
+                      {lineupStatus !== 'confirmed' && p.inLastMatchXI && (
+                        <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[9px] font-extrabold text-blue-800">
+                          {lang === 'bn' ? 'গত ম্যাচ XI' : 'LAST XI'}
+                        </span>
+                      )}
                       {p.signal?.type === 'hot' && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-orange-800">
                           <Flame className="h-2.5 w-2.5" />
@@ -268,6 +297,15 @@ export function PlayerAnalysisPanel({
                   >
                     <Ban className="h-3 w-3" />
                   </button>
+                  {onRemoveFromSquad && (
+                    <button
+                      onClick={() => onRemoveFromSquad(p.id)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 text-[10px] font-bold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100"
+                      title={lang === 'bn' ? 'স্কোয়াড থেকে বাদ দিন' : 'Remove from squad'}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
